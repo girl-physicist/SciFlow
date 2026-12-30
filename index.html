@@ -2,384 +2,546 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SciFlow — научная платформа кафедры | v0.7</title>
 <style>
 :root{
-  --nav:#f5f7ff;--nav2:#eef2ff;--blue:#5278f6;--bg:#f6f8fd;--card:#ffffff;
-  --ink:#253252;--muted:#8792aa;--line:#e9edf7;--green:#16b982;--purple:#8a63f6;
-  --orange:#ed9c3b;--red:#e05263;--shadow:0 10px 30px rgba(50,76,145,.07)
+  color-scheme:light;
+  --bg:#f6f1ea;--card:#fffdf9;--ink:#31231f;--muted:#77655c;--line:#e6dbcf;
+  --ruby:#981639;--blush:#f8e6e9;--green:#32674e;--orange:#895017;--purple:#6b4e83;--red:#a12c3c;
+  --shadow:0 2px 6px #40251508;
+  --display:Georgia,"Times New Roman",serif;
+  --mobile-nav-height:62px;
 }
-*{box-sizing:border-box}
+body.night{
+  color-scheme:dark;
+  --bg:#1d1716;--card:#28201e;--ink:#f4e8df;--muted:#c0a99c;--line:#473632;
+  --ruby:#f4a8ba;--blush:#41262e;--green:#9fcbac;--orange:#eeb581;--purple:#c7afe2;--red:#f0a3ab;
+  --shadow:0 2px 6px #100a0940;
+}
+*,*::before,*::after{box-sizing:border-box}
 body{
-  margin:0;
-  background:radial-gradient(ellipse at 78% 0%,#eef2ff 0,transparent 38%),var(--bg);
-  color:var(--ink);
-  font:14px Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;
 }
 button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+button:not(:disabled),select:not(:disabled){cursor:pointer}
+:focus-visible{outline:2px solid var(--ruby);outline-offset:3px}
+::selection{background:var(--blush);color:var(--ruby)}
+.icon{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.125em}
 .app{min-height:100vh;display:flex}
 
 /* Sidebar */
 .sidebar{
-  width:244px;flex-shrink:0;
-  background:linear-gradient(180deg,var(--card) 0%,var(--nav) 100%);
-  color:#53617e;border-right:1px solid var(--line);
-  padding:22px 15px;display:flex;flex-direction:column;
-  box-shadow:8px 0 30px rgba(42,67,130,.025);
+  position:sticky;top:0;width:226px;height:100vh;height:100dvh;flex:none;
+  display:flex;flex-direction:column;padding:23px 14px 14px;
+  background:var(--card);border-right:1px solid var(--line);
 }
-.brand{display:flex;gap:10px;align-items:center;padding:0 9px 24px}
+.brand{display:flex;gap:10px;align-items:center;flex:none;padding:0 8px 29px}
 .logo{
-  width:38px;height:38px;border-radius:13px;
-  background:linear-gradient(140deg,#88b0ff,#4870f4);
-  box-shadow:0 7px 16px #5278f633;
-  display:grid;place-items:center;font-size:17px;color:#fff;font-weight:800;flex-shrink:0;
+  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;
+  background:var(--blush);color:var(--ruby);font-size:23px;
 }
-.brand b{font-size:19px;display:block;color:var(--ink);letter-spacing:-.4px}
-.brand small{font-size:9.5px;color:var(--muted)}
-.role-card{
-  background:linear-gradient(135deg,#eef3ff,#f5f2ff);
-  border:1px solid #dfe7fd;border-radius:13px;padding:10px 12px;margin-bottom:16px;
+.wordmark{color:var(--ink);font:700 25px/1 var(--display);letter-spacing:-.65px}
+.nav{min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:4px 4px 14px}
+.nav-group{display:grid;gap:2px}
+.nav-group + .nav-group{margin-top:23px}
+.nav-caption{
+  margin:0 0 5px;padding:0 9px;color:var(--muted);
+  font-size:11px;font-weight:650;letter-spacing:.025em;
 }
-.role-card .rc-tag{
-  display:inline-block;font-size:9px;font-weight:800;letter-spacing:.4px;
-  text-transform:uppercase;padding:3px 7px;border-radius:20px;
-  background:#5278f6;color:#fff;margin-bottom:5px;
+.nav button,.sidebar-profile,.drawer-close,.mobile-nav button{
+  border:0;background:transparent;color:var(--muted);
+  transition:background-color .15s,color .15s;
 }
-.role-card .rc-tag.teacher{background:#16b982}
-.role-card .rc-tag.coord{background:#8a63f6}
-.role-card .rc-tag.admin{background:#ed9c3b}
-.role-card b{display:block;font-size:12px;color:#1d2f5d}
-.role-card small{display:block;font-size:10px;color:#6f7fa3;margin-top:2px}
-.nav{display:grid;gap:5px}
 .nav button{
-  border:0;background:none;color:#6e7c9b;text-align:left;
-  padding:11px 12px;border-radius:12px;display:flex;gap:11px;align-items:center;
-  font-size:12.5px;transition:.16s;
+  display:flex;align-items:center;gap:10px;min-height:39px;padding:8px 9px;
+  border-radius:7px;text-align:left;font-size:13px;font-weight:550;
 }
-.nav button:hover{background:#eef2ff;color:#4169e8}
-.nav button.active{
-  background:linear-gradient(100deg,#e9efff,#f2f4ff);
-  color:#3b63e6;box-shadow:inset 3px 0 #5278f6;font-weight:700;
+.nav button:hover,.sidebar-profile:hover,.drawer-close:hover,.mobile-nav button:hover{
+  background:var(--bg);color:var(--ink);
 }
-.nav .ico{width:18px;text-align:center;font-size:15px;flex-shrink:0}
-.nav .cnt{
-  margin-left:auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:12px;
-  background:#eef2ff;color:#4a6ce6;
+.nav button[aria-current="page"],.mobile-nav button[aria-current="page"],.mobile-nav button.is-current{
+  background:var(--blush);color:var(--ruby);font-weight:650;
 }
-.promo{
-  margin-top:auto;background:linear-gradient(145deg,#eef3ff,#f7f2ff);
-  border:1px solid #e5eafd;border-radius:16px;color:#4c68b8;padding:14px;text-align:center;
+.nav .icon{font-size:17px}
+.sidebar-foot{flex:none;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.sidebar-profile{
+  display:flex;align-items:center;gap:9px;width:100%;min-height:48px;
+  padding:6px 7px;border-radius:8px;text-align:left;
 }
-.promo b{display:block;font-size:11px;margin:5px 0}
-.promo small{font-size:9.5px;color:#7e8cab;line-height:1.4;display:block}
+.profile-avatar{
+  display:grid;place-items:center;flex:none;width:32px;height:32px;
+  border-radius:8px;background:var(--blush);color:var(--ruby);font-size:12px;font-weight:700;
+}
+.profile-meta{min-width:0;flex:1}
+.profile-meta b,.profile-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-meta b{color:var(--ink);font-size:13px;font-weight:650}
+.profile-meta small{font-size:11px;line-height:1.35}
+.profile-arrow{display:flex;font-size:15px}
+.menu-backdrop,.drawer-close,.mobile-nav,.nav .nav-mobile-only{display:none}
+.sidebar-toggle{display:none}
+@media(min-width:801px){
+  .sidebar-toggle{
+    display:grid;place-items:center;margin-left:auto;width:34px;height:34px;
+    background:none;color:var(--muted);border:0;border-radius:8px;
+  }
+  .sidebar-toggle:hover{background:var(--blush);color:var(--ruby)}
+  .sidebar-toggle svg{width:20px;height:20px}
+  .sidebar.compact{width:72px;padding-inline:10px}
+  .compact .brand{flex-direction:column;padding:0 0 14px}
+  .compact .sidebar-toggle{margin:0;width:44px}
+  .compact .sidebar-toggle svg{transform:scaleX(-1)}
+  .compact :is(.wordmark,.nav-caption,.nav button span,.profile-meta,.profile-arrow){display:none}
+  .compact .nav-group + .nav-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .compact .nav button,.compact .sidebar-profile{justify-content:center;min-height:44px;padding:0}
+  .compact .nav .icon{font-size:20px}
+}
 
 /* Main */
-.main{min-width:0;flex:1;padding:0 28px 38px;max-width:1680px;margin:0 auto}
-.top{min-height:68px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0}
-.search{
-  background:var(--card);border:1px solid var(--line);border-radius:13px;height:40px;
-  display:flex;align-items:center;padding:0 14px;gap:8px;max-width:440px;flex:1;
-  color:var(--muted);box-shadow:0 4px 15px #2e4a8b08;min-width:160px;
+.main{
+  min-width:0;flex:1;max-width:1536px;margin-inline:auto;
+  padding:clamp(28px,3.8vw,52px) clamp(22px,3.4vw,48px) clamp(34px,5vw,64px);
 }
-.search input{border:0;outline:0;width:100%;font-size:12.5px;background:transparent;color:var(--ink)}
-.topright{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.top select,.ghost{
-  background:var(--card);border:1px solid var(--line);border-radius:11px;
-  padding:9px 11px;color:var(--ink);font-size:12px;box-shadow:0 4px 12px #2e4a8b06;
+@media(max-width:800px){
+  html{scroll-padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom))}
+  .main{
+    padding:calc(clamp(20px,4vw,28px) + env(safe-area-inset-top))
+      max(clamp(14px,3.5vw,28px),env(safe-area-inset-right))
+      calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 22px)
+      max(clamp(14px,3.5vw,28px),env(safe-area-inset-left));
+  }
+  body>.toast{bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 12px)}
+  .mobile-nav{
+    position:fixed;z-index:20;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    min-height:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+    padding:5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+    background:var(--card);border-top:1px solid var(--line);
+  }
+  .mobile-quick{display:contents}
+  .mobile-nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-width:0;min-height:48px;padding:3px 1px;border-radius:7px;font-size:11px;
+  }
+  .mobile-nav .icon{display:block;font-size:20px}
+  .sidebar{
+    position:fixed;inset:0 auto 0 0;z-index:22;width:min(296px,calc(100% - 36px));
+    height:auto;
+    padding:calc(16px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))
+      max(14px,env(safe-area-inset-left));
+    visibility:hidden;transform:translateX(-100%);transition:transform .18s ease-out;
+  }
+  .menu-open{overflow:hidden}
+  .menu-open .sidebar{visibility:visible;transform:none}
+  .menu-open .menu-backdrop:not([hidden]){
+    display:block;position:fixed;inset:0;z-index:21;background:#21151380;
+  }
+  .brand{padding-bottom:18px}
+  .drawer-close{
+    display:grid;place-items:center;flex:none;margin-left:auto;
+    width:44px;height:44px;padding:0;border-radius:8px;font-size:20px;
+  }
+  .nav button,.nav .nav-mobile-only{display:flex;min-height:44px}
 }
-.top select{font-weight:600;max-width:270px}
-.ghost:hover{border-color:#c9d6f8;color:var(--blue)}
+@media(prefers-reduced-motion:reduce){
+  .sidebar,.nav button,.sidebar-profile,.drawer-close,.mobile-nav button{transition:none}
+}
 
-/* Welcome Hero */
-.welcome-hero{
-  position:relative;overflow:hidden;min-height:168px;padding:28px 32px;
-  border-radius:22px;
-  background:linear-gradient(112deg,#dfe8ff 0%,#ceddff 50%,#7ea2ff 100%);
-  box-shadow:0 12px 30px #5277d51a;margin:4px 0 18px;color:#11285e;
+/* Workspace Content */
+#view{container-type:inline-size}
+.panel,.kpis{
+  min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;
 }
-.welcome-hero:before,.welcome-hero:after{
-  content:"";position:absolute;border-radius:50%;border:1px solid #ffffff66;
-  width:340px;height:340px;right:100px;top:-190px;pointer-events:none;
+.panel{padding:clamp(14px,2.1cqi,23px)}
+.desk-head{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:15px 20px;margin:6px 0 23px;
 }
-.welcome-hero:after{width:250px;height:250px;right:20px;top:-135px}
-.welcome-hero>div:first-child{position:relative;z-index:1;max-width:740px}
-.eyebrow{font-size:10px;letter-spacing:1.8px;color:#3d63c4;font-weight:800;text-transform:uppercase}
-.welcome-hero h1{font-size:26px;letter-spacing:-.6px;margin:10px 0 6px;line-height:1.18}
-.welcome-hero p{font-size:14px;color:#27447d;margin:0 0 14px}
-.hero-chips{display:flex;gap:8px;flex-wrap:wrap}
-.today-chip{
-  display:inline-flex;align-items:center;gap:6px;background:#ffffffb8;
-  border:1px solid #ffffffd0;padding:7px 12px;border-radius:30px;font-size:11.5px;color:#20407a;font-weight:600;
+.desk-title{min-width:0}
+.desk-title h1{
+  color:var(--ink);font:400 clamp(27px,4.7cqi,46px)/1.08 var(--display);
+  letter-spacing:-.032em;margin:0;overflow-wrap:anywhere;
 }
-.hero-orbit{
-  position:absolute;right:6%;top:14px;width:155px;height:145px;
-  display:grid;place-items:center;color:#ffffffcc;font-size:96px;pointer-events:none;
+.desk-title time{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+.kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  margin:0 0 18px;
 }
-
-/* Panels & Cards */
-.panel,.kpi{
-  background:var(--card);border:1px solid var(--line);border-radius:18px;
-  box-shadow:var(--shadow);padding:18px;
+.kpi{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:3px;min-width:0;min-height:84px;padding:12px clamp(11px,2.1cqi,24px);
+  border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;
 }
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:0 0 16px}
-.kpi{padding:15px 16px;display:flex;align-items:center;gap:12px}
-.kico{
-  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
-  font-size:18px;background:#eaf0ff;color:#3972f4;flex-shrink:0;
+.kpi + .kpi{box-shadow:inset 1px 0 var(--line);border-radius:0}
+.kpi:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+button.kpi:hover{background:var(--blush)}
+.kpi strong{font:400 29px/1.05 var(--display);letter-spacing:-.025em;font-variant-numeric:lining-nums tabular-nums}
+.kpi small{color:var(--muted);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+button.kpi:hover small{color:var(--ruby)}
+.desk-columns{
+  display:grid;grid-template-columns:minmax(0,1.66fr) minmax(0,1fr);
+  gap:16px;align-items:start;
 }
-.kpi:nth-child(2) .kico{background:#f2eaff;color:var(--purple)}
-.kpi:nth-child(3) .kico{background:#e5fbf2;color:var(--green)}
-.kpi:nth-child(4) .kico{background:#fff2e5;color:var(--orange)}
-.kpi strong{font-size:21px;display:block;letter-spacing:-.5px;color:var(--ink)}
-.kpi small{font-size:10.5px;color:var(--muted)}
-
-.dashboard-layout{
-  display:grid;grid-template-columns:minmax(300px,1.06fr) minmax(320px,1.12fr) minmax(250px,.84fr);
-  gap:14px;align-items:start;
+.desk-primary{display:grid;gap:16px;min-width:0}
+.desk-panel .panelhead{align-items:center;margin-bottom:12px}
+.desk-panel .panelhead h2{font-size:16px;letter-spacing:-.01em}
+.desk-rows{list-style:none;padding:0;margin:0}
+.desk-rows > li{padding:11px 0;border-top:1px solid var(--line)}
+.desk-rows > li:last-child{padding-bottom:0}
+.desk-rows > li:first-child{border-top:0;padding-top:0}
+.desk-divider{border-top:1px solid var(--line);margin:12px 0}
+.desk-progress{
+  display:block;width:100%;height:4px;padding:0;margin-top:8px;border:0;border-radius:4px;
+  background:var(--line);color:var(--ruby);accent-color:var(--ruby);appearance:none;
 }
-.dashboard-left,.dashboard-center,.dashboard-right{display:grid;gap:14px;min-width:0}
-.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.panelhead h2{font-size:15px;font-weight:750;color:var(--ink);margin:0}
-.muted{color:var(--muted);font-size:11px}
+.desk-progress::-webkit-progress-bar{background:var(--line);border-radius:inherit}
+.desk-progress::-webkit-progress-value{background:var(--ruby);border-radius:inherit}
+.desk-progress::-moz-progress-bar{background:var(--ruby);border-radius:inherit}
+.desk-project-top,.desk-task-summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px 14px}
+.desk-percentage{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.desk-task-summary{color:var(--muted);font-size:12px}
+.desk-overdue{color:var(--red);font-weight:650}
+.desk-priority{color:var(--orange);font-weight:650}
+.desk-task,.desk-agenda-entry,.desk-directory-link{
+  display:flex;align-items:flex-start;gap:11px;
+}
+.desk-task{align-items:center}
+.desk-task .rowinfo small{margin-top:4px}
+.desk-review{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:38px;padding:3px 4px;
+  border:0;border-radius:6px;background:transparent;color:var(--ink);text-align:left;
+}
+.desk-review:hover,.desk-directory-link:hover{background:var(--blush)}
+.desk-review .icon,.desk-directory-link .icon{color:var(--ruby);font-size:17px}
+.desk-arrow{color:var(--ruby);flex:none}
+.desk-date{
+  display:grid;flex:none;justify-items:center;min-width:38px;line-height:1.13;
+  padding:0 7px 1px 0;border-inline-end:1px solid var(--line);
+  color:var(--muted);font-size:13px;white-space:nowrap;
+}
+.desk-date b{font:400 21px/1 var(--display);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.desk-report{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+.desk-description{color:var(--muted);margin:0;font-size:13px;line-height:1.5}
+.desk-directory-link{
+  align-items:center;width:100%;min-height:38px;padding:5px 4px;border:0;border-radius:6px;
+  text-align:left;color:var(--ink);background:transparent;
+}
+.desk-access .desk-description{margin-bottom:14px}
+.desk-empty{color:var(--muted);margin:0;font-size:13px}
+.panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}
+.panelhead h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:720;line-height:1.33;margin:0}
+.panelhead h2>.icon{font-size:17px}
+.panelhead p{margin:4px 0 0}
+.muted{color:var(--muted);font-size:12px;line-height:1.45}
 
 /* Buttons & Pills */
+.btn,.text-action,.task-check,.cal-day,.cal-arrow{
+  transition:background-color .15s,color .15s,border-color .15s;
+}
+:where(#view,.modal) :focus-visible{outline:2px solid var(--ruby);outline-offset:3px}
 .btn{
-  border:0;background:linear-gradient(135deg,#6488fa,#4b6fe9);color:#fff;
-  border-radius:11px;padding:9px 14px;font-size:12px;font-weight:650;
-  box-shadow:0 5px 13px #5278f629;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;
+  border:1px solid transparent;border-radius:9px;padding:7px 12px;
+  background:var(--ruby);color:var(--card);font-size:13px;font-weight:650;line-height:1.3;
 }
-.btn.soft{background:#eef2ff;color:#4366df;box-shadow:none}
-.btn.danger{background:#fff0f1;color:#d74d5d;box-shadow:none}
-.btn.sm{padding:6px 10px;font-size:11px;border-radius:9px}
-.text-action{border:0;background:transparent;color:var(--blue);font-size:12px;font-weight:650}
+.btn:not(:disabled):hover{background:color-mix(in srgb,var(--ruby) 86%,var(--ink))}
+.btn.soft{background:var(--blush);color:var(--ruby)}
+.btn.soft:not(:disabled):hover{background:color-mix(in srgb,var(--ruby) 16%,var(--card))}
+.btn.danger{background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red)}
+.btn.danger:not(:disabled):hover{background:color-mix(in srgb,var(--red) 18%,var(--card))}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sm{min-height:32px;padding:5px 8px;font-size:12px}
+.text-action{
+  min-height:28px;margin-block:-3px;border:0;border-radius:5px;padding:3px 0;
+  background:transparent;color:var(--ruby);font-size:13px;font-weight:680;line-height:1.3;text-align:left;
+}
+.text-action:hover{text-decoration:underline;text-underline-offset:3px}
 .pill{
-  display:inline-block;background:#e7f8f0;color:#119465;border-radius:20px;
-  padding:4px 9px;font-size:10px;font-weight:700;white-space:nowrap;
+  display:inline-block;padding:3px 7px;border-radius:6px;
+  background:color-mix(in srgb,var(--green) 11%,var(--card));color:var(--green);
+  font-size:11px;font-weight:660;line-height:1.35;
 }
-.pill.orange{background:#fff2e5;color:#cc7a1d}
-.pill.purple{background:#f2eaff;color:#7a4ed4}
-.pill.blue{background:#eaf0ff;color:#3563eb}
-.pill.red{background:#ffecee;color:#d44455}
+.pill.orange{background:color-mix(in srgb,var(--orange) 11%,var(--card));color:var(--orange)}
+.pill.purple{background:color-mix(in srgb,var(--purple) 11%,var(--card));color:var(--purple)}
+.pill.blue{background:var(--blush);color:var(--ruby)}
+.pill.red{background:color-mix(in srgb,var(--red) 11%,var(--card));color:var(--red)}
 
 /* Calendar */
-.cal-controls{display:flex;align-items:center;gap:7px;font-size:12px}
-.cal-controls b{text-transform:capitalize;color:var(--ink)}
+.calendar-full :is(.calendar-grid,.cal-controls,.cal-selected){max-width:660px;margin-inline:auto}
+.cal-controls{
+  display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;align-items:center;
+  text-align:center;margin-bottom:8px;font-size:13px;
+}
+.cal-controls b{color:var(--ink)}
 .cal-arrow{
-  width:28px;height:28px;border:1px solid var(--line);border-radius:50%;
-  background:var(--card);color:var(--ink);font-size:18px;line-height:1;
+  width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);
+  border-radius:8px;background:var(--card);color:var(--ink);font-size:21px;line-height:1;padding:0;
 }
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
-.calendar-grid .weekday{font-size:10.5px;color:var(--muted);padding:6px 0}
+.cal-arrow:hover{background:var(--blush);color:var(--ruby)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.calendar-grid .weekday{font-size:11px;color:var(--muted);padding:4px 0;font-weight:650}
 .cal-day{
-  position:relative;justify-self:center;width:36px;height:36px;border:0;border-radius:50%;
-  background:transparent;color:var(--ink);font-size:12px;
+  position:relative;justify-self:center;width:100%;max-width:66px;height:43px;padding:0 0 2px;
+  border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);
+  font-size:13px;font-variant-numeric:tabular-nums;
 }
-.cal-day:hover{background:#edf2ff}
-.cal-day.today{outline:1.5px solid var(--blue);color:var(--blue);font-weight:700}
-.cal-day.chosen{background:var(--blue);color:#fff;outline:0;box-shadow:0 5px 12px #5278f644}
+.cal-day:hover{background:var(--blush);color:var(--ruby)}
+.cal-day.today{border-color:var(--ruby);color:var(--ruby);font-weight:700}
+.cal-day.chosen{background:var(--ruby);color:var(--card);font-weight:700}
 .cal-day i{
-  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
-  width:4.5px;height:4.5px;border-radius:50%;background:var(--purple);
+  position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:currentColor;
 }
-.cal-day.chosen i{background:#fff}
-.cal-empty{height:36px}
-.cal-selected{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:12px}
-.cal-event{display:flex;align-items:center;gap:8px;padding:6px 0}
-.cal-event span:last-child{display:grid;gap:2px}
-.cal-event small{color:var(--muted);font-size:10px}
-.event-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.cal-selected{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:13px}
+.cal-selected h3{margin:0 0 5px;font-size:13px}
+.cal-selected p{margin:0}
+.cal-event{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.cal-event p{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.cal-event small{color:var(--muted);font-size:12px}
+.event-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
 .event-dot.orange{background:var(--orange)}
-.calendar-full .cal-day{width:46px;height:42px;border-radius:12px}
 
 /* Rows & Lists */
-.taskrow,.eventrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.taskrow:first-of-type,.eventrow:first-of-type{border-top:0}
+.eventrow,.notice{
+  display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);
+}
+.eventrow:first-child,.notice:first-child{border-top:0;padding-top:0}
+.eventrow:last-child,.notice:last-child{padding-bottom:0}
 .datechip{
-  width:44px;min-width:44px;padding:6px 4px;border-radius:11px;
-  background:#eaf0ff;color:var(--blue);text-align:center;font-size:9.5px;font-weight:700;
+  width:46px;flex:none;padding:6px 4px;border-radius:9px;
+  background:var(--blush);color:var(--ruby);text-align:center;font-size:11px;font-weight:650;
 }
-.datechip.green{background:#e5fbf2;color:#119465}
-.datechip b{display:block;font-size:16px;line-height:1.1}
+.datechip b{display:block;font:400 19px/1 Georgia,"Times New Roman",serif}
 .rowinfo{min-width:0;flex:1}
-.rowinfo b{font-size:12px;display:block;color:var(--ink)}
-.rowinfo small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.rowinfo b{display:block;color:var(--ink);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.rowinfo small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
 .task-check{
-  width:22px;height:22px;border-radius:50%;border:1.8px solid #b5c3e0;background:transparent;
-  display:grid;place-items:center;font-size:12px;color:#fff;flex-shrink:0;padding:0;
+  width:28px;height:32px;border:0;background:transparent;color:var(--green);flex:none;
+  padding:0;display:grid;place-items:center;border-radius:7px;
 }
-.task-check.done{background:var(--green);border-color:var(--green)}
-.task-footer{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:12px 0 6px}
-.progress-track{height:7px;background:#e9eefb;border-radius:9px;overflow:hidden;margin-bottom:13px}
-.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#5278f6,#88a4ff);border-radius:9px}
-
-/* Activity Ring */
-.activity-content,.analytics-ring{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:4px 0 10px}
+.task-check::before{
+  content:"";grid-area:1/1;width:17px;height:17px;box-sizing:border-box;
+  border:1px solid var(--muted);border-radius:5px;
+}
+.task-check:hover{background:var(--blush);color:var(--ruby)}
+.task-check:hover::before{border-color:currentColor;border-width:2px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ruby);border-radius:inherit}
+.activity-content{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .activity-ring{
-  width:116px;height:116px;flex-shrink:0;border-radius:50%;position:relative;display:grid;place-items:center;
+  width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--ring,var(--ruby)) var(--progress),var(--line) 0);
 }
-.activity-ring:before{
-  content:attr(data-value);position:absolute;width:86px;height:86px;border-radius:50%;
+.activity-ring::before{
+  content:attr(data-value);width:74px;height:74px;border-radius:50%;
   background:var(--card);display:grid;place-items:center;color:var(--ink);
-  font-size:21px;font-weight:800;box-shadow:inset 0 0 0 1px var(--line);
+  font:400 23px/1 Georgia,"Times New Roman",serif;
 }
-.activity-legend{display:grid;gap:9px;flex:1;min-width:140px}
-.activity-legend div{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:11.5px}
-.activity-legend span{display:flex;align-items:center;gap:7px;color:var(--muted)}
-.activity-legend span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot)}
-.activity-legend b{color:var(--ink)}
-.activity-note{
-  background:#edf2ff;border-radius:12px;padding:10px 12px;color:#3263d6;font-size:11.5px;font-weight:700;margin-top:8px;
-}
-.activity-note small{display:block;font-weight:400;color:#6078ad;margin-top:3px;font-size:10px}
-
-/* Notifications & Goal card */
-.notice{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:11.5px}
-.notice:first-child{border-top:0}
-.notice-bullet{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0}
-.notice-bullet.orange{background:var(--orange)}
+.activity-legend{display:grid;gap:7px;flex:1;min-width:112px}
+.activity-legend div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12px}
+.activity-legend span{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.activity-legend span::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--dot)}
+.notice{align-items:flex-start;font-size:13px}
+.notice-bullet{width:7px;height:7px;border:1px solid var(--muted);border-radius:50%;margin-top:6px;flex:none}
+.notice-bullet.unread{background:var(--ruby);border-color:var(--ruby)}
 .notice b{display:block;color:var(--ink);line-height:1.35}
-.notice small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.notice small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
 .notif-count{
-  display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;
-  background:var(--red);color:#fff;font-size:10px;margin-left:5px;
+  display:inline-grid;place-items:center;min-width:20px;min-height:20px;padding:0 4px;border-radius:7px;
+  background:var(--blush);color:var(--ruby);font-size:11px;font-weight:700;
 }
-.goal-card{
-  border:1px solid #dce5ff;border-radius:18px;
-  background:linear-gradient(145deg,#e7edff,#f7f8ff);padding:18px;
-}
-.goal-card h2{font-size:17px;line-height:1.3;margin:6px 0 8px;color:#14295d}
-.goal-card p{font-size:11.5px;color:#5a6e98;line-height:1.45;margin:0 0 14px}
 
 /* Tables & Pages */
-.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 14px;flex-wrap:wrap}
-.pagehead h1{font-size:23px;margin:0;letter-spacing:-.5px;color:var(--ink)}
-.pagehead p{font-size:11.5px;color:var(--muted);margin:4px 0 0}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.filters input,.filters select{
-  border:1px solid var(--line);background:var(--card);border-radius:10px;
-  padding:8px 11px;font-size:12px;color:var(--ink);
+.pagehead{
+  display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;
+  margin:4px 0 16px;
 }
-.tablewrap{overflow:auto;border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:620px}
-th,td{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line);font-size:12px}
-th{color:var(--muted);font-weight:700;background:#f7f8fd;font-size:11px}
-tbody tr:hover{background:#fafbff}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pagehead h1{
+  font:400 clamp(26px,3.5cqi,38px)/1.09 Georgia,"Times New Roman",serif;
+  margin:0;letter-spacing:-.025em;overflow-wrap:anywhere;
+}
+.pagehead p{font-size:13px;color:var(--muted);line-height:1.45;margin:6px 0 0}
+.page-actions,.record-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr);max-width:540px;gap:10px;margin-bottom:16px}
+.filters input,.filters select,.field input,.field select,.field textarea{
+  min-height:40px;width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;
+  padding:8px 10px;font-size:14px;color:var(--ink);background:var(--card);
+}
+.filters input::placeholder,.field input::placeholder{color:var(--muted)}
+.tablewrap{min-width:0}
+.records{border-collapse:collapse;width:100%;table-layout:fixed}
+.records th,.records td{
+  text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);
+  font-size:13px;line-height:1.45;overflow-wrap:anywhere;vertical-align:middle;
+}
+.records th:first-child{width:24%;border-top-left-radius:9px}
+.records th:last-child{border-top-right-radius:9px}
+.records th{
+  color:var(--muted);font-weight:700;background:color-mix(in srgb,var(--ink) 4%,var(--card));
+  font-size:12px;
+}
+.records tr:last-child td{border-bottom:0}
+.records tbody tr:hover{background:color-mix(in srgb,var(--ruby) 3%,var(--card))}
+.cell-label{display:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .content{margin-top:14px}
-.statline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
-.bar{height:7px;width:100%;background:#edf1f8;border-radius:6px;overflow:hidden;margin:4px 0 11px}
-.bar i{height:100%;display:block;background:var(--blue);border-radius:6px}
-.empty{padding:30px;text-align:center;color:var(--muted);font-size:12.5px}
-
-/* Scope banner */
-.scope-banner{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  background:#eef3ff;border:1px solid #d9e4ff;border-radius:13px;padding:10px 14px;
-  margin-bottom:14px;font-size:12px;color:#274485;
+.statline{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px 14px;
+  padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45;
 }
-.scope-banner b{color:#152c63}
+.statline b{text-align:right;overflow-wrap:anywhere}
+.statline .muted{flex:none}
+.bar{margin:0 0 11px}
+.empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:13px;line-height:1.45}
 
 /* Modals & Toast */
 .modalback{
-  position:fixed;inset:0;background:#101b3b77;display:none;
-  align-items:center;justify-content:center;padding:15px;z-index:20;
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+  border:0;background:#2d171b88;color:var(--ink);padding:12px;overflow:hidden;
 }
-.modalback.open{display:flex}
+.modalback::backdrop{background:transparent}
+.modalback[open]{display:flex;align-items:center;justify-content:center}
+body:has(.modalback[open]){overflow:hidden}
 .modal{
-  background:var(--card);border-radius:20px;padding:22px;width:min(520px,100%);
-  max-height:90vh;overflow:auto;box-shadow:0 20px 70px #101b3b44;
+  background:var(--card);border:1px solid var(--line);border-radius:17px;
+  padding:clamp(14px,4vw,25px);width:min(540px,100%);max-height:100%;min-width:0;
+  overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 62px #1c101d50;
 }
-.modal h2{font-size:18px;margin:0 0 12px;color:var(--ink)}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{display:grid;gap:5px}
+.modal h2{font:400 clamp(22px,4vw,27px)/1.13 Georgia,"Times New Roman",serif;margin:0 0 13px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:grid;gap:5px;min-width:0}
 .field.full{grid-column:1/-1}
-.field label{font-size:10.5px;color:var(--muted);font-weight:600}
-.field input,.field select,.field textarea{
-  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;
-  font-size:12px;color:var(--ink);background:var(--card);
-}
-.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.field label{font-size:13px;color:var(--muted);font-weight:650}
+.field textarea{resize:vertical}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:15px}
 .demo-acc-grid{display:grid;gap:7px;margin-top:12px}
 .demo-acc-btn{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  border:1px solid var(--line);background:#f8faff;border-radius:11px;padding:9px 12px;
-  text-align:left;color:var(--ink);font-size:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;
+  border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 10px;
+  text-align:left;color:var(--ink);font-size:13px;
 }
-.demo-acc-btn:hover{border-color:var(--blue);background:#eef3ff}
+.demo-acc-btn:hover{border-color:var(--ruby);background:var(--blush)}
 .toast{
-  position:fixed;bottom:18px;right:18px;background:#14265c;color:#fff;
-  padding:11px 16px;border-radius:11px;opacity:0;transition:.2s;pointer-events:none;
-  font-size:12px;z-index:30;box-shadow:0 10px 26px rgba(20,38,92,.3);
+  position:fixed;bottom:16px;right:16px;max-width:calc(100% - 32px);background:var(--ink);color:var(--card);
+  padding:11px 14px;border-radius:9px;opacity:0;transition:opacity .15s;pointer-events:none;
+  font-size:13px;z-index:30;box-shadow:var(--shadow);
 }
 .toast.show{opacity:1}
 
-/* Dark theme adjustments */
-body.night{
-  --nav:#121c33;--nav2:#0d1629;--bg:#0d1527;--card:#17233d;--ink:#eaf0ff;--muted:#90a1c7;--line:#28385c;
-  background:#0d1527;
+@container (max-width:740px){
+  .records,.records tbody{display:block}
+  .records thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .records tbody tr:not([hidden]){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;
+    padding:13px;margin-top:8px;border:1px solid var(--line);border-radius:10px;
+  }
+  .records td{display:block;border:0;padding:0;min-width:0}
+  .records td:first-child,.records td:last-child:has(.record-actions){grid-column:1/-1}
+  .records td:first-child b{font-size:15px}
+  .cell-label{display:block;margin-bottom:2px;color:var(--muted);font-size:13px;font-weight:650}
 }
-body.night th{background:#121d34}
-body.night tbody tr:hover{background:#1c2b4a}
-body.night .role-card,body.night .scope-banner,body.night .promo{background:#1c2b4a;border-color:#2d406b;color:#dce6ff}
-body.night .role-card b,body.night .scope-banner b{color:#fff}
-body.night .goal-card{background:linear-gradient(145deg,#1d2e54,#162340);border-color:#2c4070}
-body.night .goal-card h2{color:#fff}
-body.night .goal-card p{color:#a9badf}
-
-@media(max-width:1180px){
-  .dashboard-layout{grid-template-columns:1fr 1fr}
-  .dashboard-right{grid-column:1/-1;grid-template-columns:1fr 1fr}
-  .kpis{grid-template-columns:1fr 1fr}
+@container (max-width:660px){
+  .desk-columns,.two{grid-template-columns:minmax(0,1fr)}
+  .desk-columns,.desk-primary{gap:12px}
 }
-@media(max-width:760px){
-  .sidebar{width:64px;padding:16px 7px}
-  .brand{padding:0 5px 18px}
-  .brand>div:last-child,.navlabel,.cnt,.promo,.role-card{display:none}
-  .nav button{justify-content:center;padding:12px 0}
-  .main{padding:0 12px 24px}
-  .welcome-hero{padding:22px 18px;min-height:150px}
-  .welcome-hero h1{font-size:20px}
-  .hero-orbit{display:none}
-  .dashboard-layout,.dashboard-right,.two{grid-template-columns:1fr}
-  .dashboard-right{grid-column:auto}
-  .formgrid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .top select{max-width:210px}
+@container (max-width:560px){
+  .desk-head{margin:2px 0 16px;gap:12px}
+  .desk-title time{margin-top:5px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+  .kpi{min-height:65px;padding:9px 13px}
+  .kpi:nth-child(odd){box-shadow:none}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .kpi:first-child{border-end-start-radius:0}
+  .kpi:nth-child(2){border-start-end-radius:10px}
+  .kpi:nth-child(3){border-end-start-radius:10px}
+  .kpi:last-child{border-start-end-radius:0}
+  .kpi strong{font-size:25px}
 }
+@container (max-width:460px){
+  .filters{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .filters input,.filters select,.field input,.field select,.field textarea{font-size:16px}
+  .formgrid{grid-template-columns:minmax(0,1fr)}
+  .btn,.btn.sm{min-height:42px}
+  .cal-arrow{width:38px;height:38px}
+  .cal-controls{grid-template-columns:38px minmax(0,1fr) 38px}
+}
+.access-row{border-bottom:1px solid var(--line);font-size:13px}
+.access-row summary{cursor:pointer;padding:14px 0}
+.access-row p{margin:0 0 14px;line-height:1.65;color:var(--muted)}
+@media (pointer:coarse),(max-width:800px){
+  .text-action{min-height:44px;margin-block:-6px}
+  .cal-day,.cal-empty{min-height:41px}
+  .task-check{width:40px;height:44px}
+  .desk-review,.desk-directory-link{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,.text-action,.task-check,.cal-day,.cal-arrow,.toast{transition:none}
+}
+.workspace-actions{display:flex;align-items:center;gap:12px}
+.workspace-actions .btn{min-height:44px;padding-inline:18px;font-size:14px}
+.bell{
+  position:relative;display:grid;place-items:center;width:44px;height:44px;
+  background:none;color:var(--ink);border:0;border-radius:50%;font-size:21px;
+}
+.bell:hover{background:var(--blush);color:var(--ruby)}
+.bell sup{
+  position:absolute;right:0;top:0;background:var(--ruby);color:var(--card);border-radius:1em;
+  min-width:17px;padding:2px 4px;font:700 11px/13px system-ui;
+}
+#createDialog .modal{max-width:380px}
+.create-option{
+  display:flex;align-items:center;gap:14px;width:100%;padding:12px;
+  color:var(--ink);background:none;border:0;border-radius:9px;text-align:left;
+}
+.create-option:hover,.create-option:focus-visible{background:var(--blush)}
+.create-option .icon{color:var(--ruby);font-size:19px}
+.profile-heading{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.profile-heading .btn{flex:none;min-height:44px;min-width:44px;font-size:18px}
+.profile-heading h2{margin-bottom:4px}
+#loginModal details{margin:16px 0}
+#loginModal summary{cursor:pointer;color:var(--ruby);font-weight:600;padding:8px 0}
+#loginModal h3{margin:16px 0 0;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+  <div class="sidebar compact" id="sidebar" role="complementary" aria-label="Рабочее пространство SciFlow">
     <div class="brand">
-      <div class="logo">SF</div>
-      <div><b>SciFlow</b><small>Сервер кафедры · v0.7</small></div>
+      <span class="logo" data-shell-icon="mark"></span>
+      <span class="wordmark">SciFlow</span>
+      <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/>
+        </svg>
+      </button>
+      <button type="button" class="drawer-close" id="menuClose" aria-label="Закрыть меню" data-shell-icon="close"></button>
     </div>
-    <div class="role-card" id="roleCard"></div>
-    <nav class="nav" id="nav"></nav>
-    <div class="promo">
-      <b>Локальный контур вуза</b>
-      <small>Авторизация по ролям · БД на сервере кафедры</small>
+    <nav class="nav" id="nav" aria-label="Разделы SciFlow"></nav>
+    <div class="sidebar-foot">
+      <button type="button" class="sidebar-profile" id="sidebarProfile" aria-haspopup="dialog">
+        <span class="profile-avatar" aria-hidden="true"></span>
+        <span class="profile-meta"><b></b><small></small></span>
+        <span class="profile-arrow" data-shell-icon="chevron-right"></span>
+      </button>
     </div>
-  </aside>
+  </div>
 
-  <main class="main">
-    <header class="top">
-      <div class="search">⌕ <input id="globalSearch" placeholder="Поиск в доступных разделах..."></div>
-      <div class="topright">
-        <button class="ghost" onclick="openLoginModal()" title="Вход по логину и паролю">🔑 Вход</button>
-        <button class="ghost" onclick="toggleTheme()" title="Сменить тему">☼</button>
-        <select id="accountSelect" aria-label="Выбор аккаунта"></select>
-      </div>
-    </header>
+  <main class="main" id="main">
     <div id="view"></div>
   </main>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Быстрые переходы">
+    <div class="mobile-quick" id="mobileQuick"></div>
+    <button type="button" id="menuToggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="sidebar">
+      <span data-shell-icon="more"></span><span>Ещё</span>
+    </button>
+  </nav>
 </div>
 
 <!-- Record modal -->
-<div class="modalback" id="modalback">
+<dialog class="modalback" id="modalback" aria-labelledby="modalTitle">
   <div class="modal">
     <h2 id="modalTitle">Добавить запись</h2>
     <form id="recordForm">
@@ -390,24 +552,39 @@ body.night .goal-card p{color:#a9badf}
       </div>
     </form>
   </div>
-</div>
+</dialog>
+
+<dialog class="modalback" id="createDialog" aria-labelledby="createTitle">
+  <div class="modal">
+    <h2 id="createTitle">Создать</h2>
+    <div id="createOptions"></div>
+    <form method="dialog" class="modalfoot"><button class="btn soft">Отмена</button></form>
+  </div>
+</dialog>
 
 <!-- Demo Auth modal (login + password) -->
-<div class="modalback" id="loginModal">
+<dialog class="modalback" id="loginModal" aria-labelledby="loginTitle">
   <div class="modal">
-    <h2>Вход в систему SciFlow</h2>
-    <p class="muted" style="margin-top:0">Доступ разграничен по ролям. В демо можно войти по логину/паролю или выбрать учётную запись в 1 клик:</p>
-    <form id="loginForm" class="formgrid">
-      <div class="field"><label>Логин</label><input id="loginUser" value="sitkevich_al" required></div>
-      <div class="field"><label>Пароль</label><input id="loginPass" type="password" value="••••••••" required></div>
-      <div class="field full"><button class="btn" type="submit" style="width:100%">Войти в кабинет</button></div>
-    </form>
+    <div class="profile-heading">
+      <div><h2 id="loginTitle"></h2><span class="muted" id="profileRole"></span></div>
+      <button class="btn soft" id="themeSwitch" aria-label="Тёмная тема" onclick="toggleTheme()"></button>
+    </div>
+    <details><summary>Данные профиля и права доступа</summary><div id="profileDetails"></div></details>
+    <h3>Сменить аккаунт</h3>
     <div class="demo-acc-grid" id="demoAccounts"></div>
+    <details>
+      <summary>Войти по логину и паролю</summary>
+      <form id="loginForm" class="formgrid">
+        <div class="field"><label for="loginUser">Логин</label><input id="loginUser" autocomplete="username" value="sitkevich_al" required></div>
+        <div class="field"><label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" value="••••••••" required></div>
+        <div class="field full"><button class="btn" type="submit">Войти в кабинет</button></div>
+      </form>
+    </details>
     <div class="modalfoot"><button type="button" class="btn soft" onclick="closeLoginModal()">Закрыть</button></div>
   </div>
-</div>
+</dialog>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ============================================================================
@@ -489,20 +666,38 @@ const ACCOUNTS = [
   }
 ];
 
-const ALL_SECTIONS = [
-  ['Главная','⌂'],
-  ['Проекты','▣'],
-  ['Задачи и дедлайны','✓'],
-  ['Консультации','⚯'],
-  ['Публикации','▤'],
-  ['Конференции','✦'],
-  ['Календарь','▦'],
-  ['Студенты','♙'],
-  ['Преподаватели','♟'],
-  ['Аналитика','▥'],
-  ['Уведомления','🔔'],
-  ['Настройки','⚙']
-];
+const SECTION_ICONS = {
+  'Главная':'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  'Проекты':'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11h18"/>',
+  'Задачи и дедлайны':'<rect x="4" y="5" width="16" height="16" rx="2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="m8 14 2.5 2.5L16 11"/>',
+  'Консультации':'<path d="M3 7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-5 4zm7 11h6l5 3V10M7 10h7"/>',
+  'Публикации':'<path d="M5 3h9l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zm9 0v5h5M8 12h8m-8 4h6"/>',
+  'Конференции':'<path d="M4 20h16M8 20v-6h8v6m-5-6 2-4 3-2m-5-1 2-3m4 10 2-2"/>',
+  'Календарь':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
+  'Студенты':'<path d="m2 9 10-5 10 5-10 5zm4 2v5c3 3 9 3 12 0v-5m4-2v7"/>',
+  'Преподаватели':'<path d="M8 4h13v13h-5m-4-7h5m-5 3h5M2 21v-2a4 4 0 0 1 8 0v2"/><circle cx="6" cy="12" r="2.5"/>',
+  'Аналитика':'<path d="M3 4v17h18M7 17v-5m5 5V8m5 9V5"/>',
+  'Уведомления':'<path d="M18 9a6 6 0 0 0-12 0c0 5-1 6-3 8h18c-2-2-3-3-3-8Zm-8 11a2 2 0 0 0 4 0"/>',
+  'Настройки':'<path d="m10 3-.7 2.2-2 .9-2.2-.8-2 3.4 1.7 1.8v3l-1.7 1.8 2 3.4 2.2-.8 2 .9L10 21h4l.7-2.2 2-.9 2.2.8 2-3.4-1.7-1.8v-3l1.7-1.8-2-3.4-2.2.8-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/>'
+};
+const ALL_SECTIONS = Object.keys(SECTION_ICONS);
+const SHELL_ICONS = {
+  user:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 5 0 0 1 14 0v2"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+  more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  'chevron-right':'<path d="m9 6 6 6-6 6"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+  mark:'<ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-45 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/>'
+};
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${SECTION_ICONS[name] ?? SHELL_ICONS[name]}</svg>`;
+}
+document.querySelectorAll('[data-shell-icon]').forEach(node => {
+  node.innerHTML = icon(node.dataset.shellIcon);
+});
 
 const SEED_KEY = 'sciflow-data-v07';
 const SEED = {
@@ -568,7 +763,8 @@ if (!ACCOUNTS.some(a => a.id === currentAccId)) currentAccId = 'teacher_1';
 let current = 'Главная';
 let editIndex = null;
 let calendarMonth = new Date(2026, 11, 1); // Декабрь 2026 (под ближайшие события демо)
-let selectedCalendarDate = '2026-12-03';
+const DEMO_TODAY = '2026-12-03';
+let selectedCalendarDate = DEMO_TODAY;
 
 function acc() { return ACCOUNTS.find(a => a.id === currentAccId) || ACCOUNTS[0]; }
 function save() { safeSet(SEED_KEY, JSON.stringify(data)); }
@@ -599,11 +795,9 @@ function visibleRows(section) {
 }
 
 function populateAccountSelect() {
-  const sel = document.getElementById('accountSelect');
-  sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}" ${a.id === currentAccId ? 'selected' : ''}>${esc(a.selectLabel)}</option>`).join('');
   document.getElementById('demoAccounts').innerHTML = ACCOUNTS.map(a => `
     <button type="button" class="demo-acc-btn" onclick="switchAccount('${a.id}');closeLoginModal()">
-      <span><b>${esc(a.selectLabel)}</b><br><small class="muted">логин: ${esc(a.login)} · ${a.allowed.length} вкладок</small></span>
+      <b>${esc(a.name)}</b>
       <span class="pill ${a.roleTag === 'teacher' ? '' : a.roleTag === 'coord' ? 'purple' : a.roleTag === 'admin' ? 'orange' : 'blue'}">${esc(a.role)}</span>
     </button>`).join('');
 }
@@ -613,31 +807,103 @@ function switchAccount(id) {
   safeSet('sciflow-acc-v07', id);
   const a = acc();
   if (!a.allowed.includes(current)) current = 'Главная';
-  populateAccountSelect();
   render();
-  notify(`Аккаунт: ${a.name} (${a.role}) · доступно ${a.allowed.length} разделов`);
+  notify(`Аккаунт: ${a.name} (${a.role})`);
+}
+
+const menuToggle = document.getElementById('menuToggle');
+const menuClose = document.getElementById('menuClose');
+const menuBackdrop = document.getElementById('menuBackdrop');
+const sidebar = document.getElementById('sidebar');
+const sidebarNav = document.getElementById('nav');
+const sidebarToggle = document.getElementById('sidebarToggle');
+function setCompact(compact) {
+  sidebar.classList.toggle('compact', compact);
+  sidebarToggle.setAttribute('aria-expanded', String(!compact));
+  sidebarToggle.title = compact ? 'Развернуть меню' : 'Свернуть меню';
+  sidebarToggle.setAttribute('aria-label', sidebarToggle.title);
+}
+setCompact(safeGet('sciflow-sidebar') !== 'expanded');
+sidebarToggle.addEventListener('click', () => {
+  const compact = !sidebar.classList.contains('compact');
+  setCompact(compact);
+  safeSet('sciflow-sidebar', compact ? 'compact' : 'expanded');
+});
+const sidebarProfile = document.getElementById('sidebarProfile');
+const mainPane = document.getElementById('main');
+const mobileNav = document.getElementById('mobileNav');
+const mobileQuick = document.getElementById('mobileQuick');
+const mobileMenu = matchMedia('(max-width: 800px)');
+const NAV_GROUPS = [
+  ['Рабочее пространство', ['Главная','Проекты','Задачи и дедлайны','Консультации','Календарь','Уведомления']],
+  ['Кафедра', ['Студенты','Преподаватели','Публикации','Конференции','Аналитика','Настройки']]
+];
+
+function setMenu(open) {
+  if (menuBackdrop.hidden === !open) return;
+  document.body.classList.toggle('menu-open', open);
+  menuToggle.setAttribute('aria-expanded', open);
+  menuBackdrop.hidden = !open;
+  mainPane.inert = mobileNav.inert = open;
+  if (open) {
+    sidebar.setAttribute('role', 'dialog');
+    sidebar.setAttribute('aria-modal', 'true');
+    menuClose.focus();
+  } else {
+    sidebar.setAttribute('role', 'complementary');
+    sidebar.removeAttribute('aria-modal');
+    const target = mobileMenu.matches ? menuToggle : sidebarNav.querySelector('[aria-current]:not(.nav-mobile-only)') || sidebarProfile;
+    target.focus({preventScroll:true});
+  }
+}
+
+menuToggle.addEventListener('click', () => setMenu(true));
+menuClose.addEventListener('click', () => setMenu(false));
+menuBackdrop.addEventListener('click', () => setMenu(false));
+mobileMenu.addEventListener('change', () => setMenu(false));
+sidebarProfile.addEventListener('click', () => {
+  setMenu(false);
+  openLoginModal();
+});
+sidebar.addEventListener('keydown', e => {
+  if (menuBackdrop.hidden) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    setMenu(false);
+  } else if (e.key === 'Tab' && e.shiftKey && document.activeElement === menuClose) {
+    e.preventDefault();
+    sidebarProfile.focus();
+  } else if (e.key === 'Tab' && !e.shiftKey && document.activeElement === sidebarProfile) {
+    e.preventDefault();
+    menuClose.focus();
+  }
+});
+
+function navButton(name, label = name, mobileOnly = false) {
+  return `<button type="button" aria-label="${esc(label)}" title="${esc(label)}"${mobileOnly ? ' class="nav-mobile-only"' : ''}${current === name ? ' aria-current="page"' : ''} onclick="go('${name}')">
+    ${icon(name)}<span>${esc(label)}</span>
+  </button>`;
 }
 
 function renderSidebar() {
   const a = acc();
-  document.getElementById('roleCard').innerHTML = `
-    <span class="rc-tag ${a.roleTag}">${esc(a.role)}</span>
-    <b>${esc(a.name)}</b>
-    <small>${esc(a.subtitle)}</small>
-  `;
-  const allowedSet = new Set(a.allowed);
-  document.getElementById('nav').innerHTML = ALL_SECTIONS
-    .filter(([name]) => allowedSet.has(name))
-    .map(([name, ico]) => {
-      const cnt = (name === 'Главная' || name === 'Аналитика' || name === 'Настройки' || name === 'Календарь')
-        ? ''
-        : (name === 'Уведомления'
-          ? `<span class="cnt">${notificationItems().filter(n => n.unread).length}</span>`
-          : `<span class="cnt">${visibleRows(name).length}</span>`);
-      return `<button class="${current === name ? 'active' : ''}" onclick="go('${name}')">
-        <span class="ico">${ico}</span><span class="navlabel">${esc(name)}</span>${cnt}
-      </button>`;
-    }).join('');
+  const initials = a.name.split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase();
+  sidebarProfile.title = `Профиль: ${a.name}, ${a.role}`;
+  sidebarProfile.setAttribute('aria-label', sidebarProfile.title);
+  sidebarProfile.querySelector('.profile-avatar').textContent = initials;
+  sidebarProfile.querySelector('.profile-meta b').textContent = a.name;
+  sidebarProfile.querySelector('.profile-meta small').textContent = a.role;
+
+  sidebarNav.innerHTML = NAV_GROUPS.map(([label, names]) => {
+    const buttons = names.filter(name => a.allowed.includes(name))
+      .map(name => navButton(name, name, name === 'Уведомления'));
+    return buttons.length ? `<section class="nav-group" aria-label="${label}"><h2 class="nav-caption">${label}</h2>${buttons.join('')}</section>` : '';
+  }).join('');
+
+  const third = a.allowed.includes('Задачи и дедлайны') ? ['Задачи и дедлайны','Задачи']
+    : a.roleTag === 'admin' ? ['Студенты'] : ['Аналитика'];
+  mobileQuick.innerHTML = navButton('Главная') + navButton('Проекты') + navButton(...third);
+  menuToggle.classList.toggle('is-current', !mobileQuick.querySelector('[aria-current]'));
 }
 
 function go(section) {
@@ -645,8 +911,13 @@ function go(section) {
     notify('Раздел недоступен для вашей роли');
     return;
   }
+  const changed = current !== section;
+  const focusedNav = menuBackdrop.hidden && [sidebarNav, mobileQuick].find(nav => nav.contains(document.activeElement));
   current = section;
   render();
+  setMenu(false);
+  if (focusedNav) focusedNav.querySelector('[aria-current]')?.focus({preventScroll:true});
+  if (changed) window.scrollTo(0, 0);
 }
 
 function render() {
@@ -663,7 +934,7 @@ function render() {
 }
 
 /* ---- Calendar & Notifications (scoped to current user!) ---- */
-function calendarEntries() {
+function calendarEntries({includeTasks = true} = {}) {
   const a = acc();
   const out = [];
   if (a.allowed.includes('Календарь'))
@@ -672,21 +943,50 @@ function calendarEntries() {
     visibleRows('Конференции').forEach(x => out.push({...x, kind: 'Конференция'}));
   if (a.allowed.includes('Консультации'))
     visibleRows('Консультации').forEach(x => out.push({...x, kind: 'Консультация'}));
-  if (a.allowed.includes('Задачи и дедлайны'))
+  if (includeTasks && a.allowed.includes('Задачи и дедлайны'))
     visibleRows('Задачи и дедлайны').filter(x => x.status !== 'Выполнена').forEach(x => out.push({...x, kind: 'Дедлайн'}));
   return out.filter(x => x.date && /^\d{4}-\d{2}-\d{2}$/.test(x.date));
 }
 
+function workspaceActions() {
+  const unread = notificationItems().filter(n => n.unread).length;
+  return `<div class="workspace-actions">
+    <button class="bell" onclick="go('Уведомления')" aria-label="Уведомления, новых: ${unread}">
+      ${icon('Уведомления')}${unread ? `<sup>${unread}</sup>` : ''}
+    </button>
+    <button class="btn" aria-haspopup="dialog" onclick="openCreate()">${icon('plus')} Создать</button>
+  </div>`;
+}
+
+const createLabels = {
+  'Проекты':'Проект', 'Студенты':'Студента', 'Преподаватели':'Преподавателя',
+  'Задачи и дедлайны':'Задачу', 'Консультации':'Консультацию', 'Публикации':'Публикацию',
+  'Конференции':'Конференцию', 'Календарь':'Событие календаря'
+};
+function openCreate() {
+  document.getElementById('createOptions').innerHTML = acc().canEdit.map(section =>
+    `<button class="create-option" onclick="this.closest('dialog').close();openAdd('${section}')">
+      ${icon(section)}${createLabels[section]}
+    </button>`).join('');
+  document.getElementById('createDialog').showModal();
+}
+
+const readNotices = new Map();
+function markNoticesRead() {
+  readNotices.set(currentAccId, new Set(notificationItems().map(n => n.detail)));
+  render();
+}
+
 function notificationItems() {
   const a = acc();
-  const today = '2026-11-29';
   const items = [];
   if (a.allowed.includes('Задачи и дедлайны')) {
     visibleRows('Задачи и дедлайны').forEach(t => {
       if (t.status === 'Выполнена') return;
-      const diff = Math.ceil((new Date(t.date + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
+      const diff = (Date.parse(t.date) - Date.parse(DEMO_TODAY)) / 86400000;
       if (diff <= 6) {
-        items.push({title: 'Приближается дедлайн', detail: `${t.name} · ${t.student} · до ${t.date}`, unread: true});
+        const title = diff < 0 ? 'Срок прошёл' : diff === 0 ? 'Дедлайн сегодня' : 'Приближается дедлайн';
+        items.push({title, detail: `${t.name} · ${t.student} · до ${t.date}`, unread: true});
       }
     });
   }
@@ -703,177 +1003,250 @@ function notificationItems() {
     items.push({title: 'БД сервера кафедры активна', detail: `Учётных записей: ${data['Студенты'].length + data['Преподаватели'].length} · бэкап актуален`, unread: false});
   }
   if (!items.length) items.push({title: 'Всё под контролем', detail: 'Срочных уведомлений по вашим разделам нет.', unread: false});
+  const read = readNotices.get(a.id);
+  if (read) items.forEach(n => { if (read.has(n.detail)) n.unread = false; });
   return items;
 }
 
-function calendarWidget(full = false) {
+function calendarWidget() {
   const y = calendarMonth.getFullYear(), m = calendarMonth.getMonth();
-  const first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7;
+  const offset = (calendarMonth.getDay() + 6) % 7;
   const days = new Date(y, m + 1, 0).getDate();
-  const entries = calendarEntries(), byDate = {};
-  entries.forEach(e => (byDate[e.date] ??= []).push(e));
-  const cells = Array(offset).fill('<span class="cal-empty"></span>');
-  for (let d = 1; d <= days; d++) {
-    const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const cls = ['cal-day', key === '2026-12-03' ? 'today' : '', key === selectedCalendarDate ? 'chosen' : ''].filter(Boolean).join(' ');
-    cells.push(`<button class="${cls}" onclick="selectCalendarDay('${key}')">${d}${byDate[key] ? '<i></i>' : ''}</button>`);
+  const byDate = new Map();
+  for (const entry of calendarEntries()) {
+    if (!byDate.has(entry.date)) byDate.set(entry.date, []);
+    byDate.get(entry.date).push(entry);
   }
-  const chosen = byDate[selectedCalendarDate] || [];
-  const canAddCal = acc().canEdit.includes('Календарь');
-  return `<div class="panel ${full ? 'calendar-full' : ''}">
-    <div class="panelhead">
-      <div><h2>▦ Календарь</h2>${full ? '<p class="muted">Только события и сроки вашего кабинета</p>' : ''}</div>
-      <div class="cal-controls">
-        <button class="cal-arrow" onclick="shiftCalendar(-1)">‹</button>
-        <b>${calendarMonth.toLocaleDateString('ru-RU', {month:'long', year:'numeric'})}</b>
-        <button class="cal-arrow" onclick="shiftCalendar(1)">›</button>
-        ${full && canAddCal ? `<button class="btn sm" onclick="openAdd('Календарь')">＋</button>` : (!full && acc().allowed.includes('Календарь') ? `<button class="btn soft sm" onclick="go('Календарь')">Открыть</button>` : '')}
-      </div>
+  const month = calendarMonth.toLocaleDateString('ru-RU', {month:'long',year:'numeric'});
+  const cells = Array(offset).fill('<span class="cal-empty" aria-hidden="true"></span>');
+  for (let d = 1; d <= days; d++) {
+    const key = calendarDateKey(y, m, d);
+    const chosen = key === selectedCalendarDate;
+    const today = key === DEMO_TODAY;
+    const dateLabel = formatCalendarDate(key, {day:'numeric',month:'long',year:'numeric'});
+    const hasEvents = byDate.has(key);
+    cells.push(`<button type="button" class="cal-day${today ? ' today' : ''}${chosen ? ' chosen' : ''}"
+      aria-label="${dateLabel}${hasEvents ? ', есть события' : ''}"
+      aria-pressed="${chosen}"${today ? ' aria-current="date"' : ''} onclick="selectCalendarDay('${key}')">${d}${hasEvents ? '<i aria-hidden="true"></i>' : ''}</button>`);
+  }
+  const chosen = byDate.get(selectedCalendarDate) || [];
+  return `<section class="panel calendar-full" aria-label="Календарь событий">
+    <div class="cal-controls">
+      <button type="button" class="cal-arrow" aria-label="Предыдущий месяц" onclick="shiftCalendar(-1)">‹</button>
+      <b>${month.charAt(0).toUpperCase() + month.slice(1)}</b>
+      <button type="button" class="cal-arrow" aria-label="Следующий месяц" onclick="shiftCalendar(1)">›</button>
     </div>
     <div class="calendar-grid">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x => `<span class="weekday">${x}</span>`).join('')}${cells.join('')}</div>
     <div class="cal-selected">
-      <b>${new Date(selectedCalendarDate + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'long'})}</b>
-      ${chosen.length ? chosen.map(e => `<div class="cal-event"><span class="event-dot ${e.kind === 'Дедлайн' ? 'orange' : ''}"></span><span><b>${esc(e.name)}</b><small>${esc(e.kind)} · ${esc(e.owner || e.unit || '')}</small></span></div>`).join('') : '<p class="muted" style="margin:6px 0 0">На выбранную дату событий нет</p>'}
+      <h3>${formatCalendarDate(selectedCalendarDate, {day:'numeric',month:'long'})}</h3>
+      ${chosen.length ? chosen.map(e => `<div class="cal-event"><span class="event-dot${e.kind === 'Дедлайн' ? ' orange' : ''}" aria-hidden="true"></span><p><b>${esc(e.name)}</b><small>${calendarEventDetails(e)}</small></p></div>`).join('') : '<p class="muted">На выбранную дату событий нет.</p>'}
     </div>
-  </div>`;
+  </section>`;
+}
+
+function calendarDateKey(y, m, d) {
+  return `${String(y).padStart(4, '0')}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+function formatCalendarDate(date, options) {
+  return new Date(`${date}T12:00:00`).toLocaleDateString('ru-RU', options);
+}
+function calendarEventDetails(e) {
+  return esc([e.kind, e.owner || e.unit].filter(Boolean).join(' · '));
 }
 function selectCalendarDay(d) { selectedCalendarDate = d; render(); }
 function shiftCalendar(n) { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + n, 1); render(); }
 
-/* ---- Dashboard (adapts to every role!) ---- */
+/* ---- Dashboard ---- */
+function metricCards(metrics) {
+  const {allowed} = acc();
+  return `<section class="kpis" aria-label="Ключевые показатели">${metrics.map(([label, value, section]) => {
+    const content = `<strong>${esc(value)}</strong><small>${esc(label)}</small>`;
+    return allowed.includes(section)
+      ? `<button type="button" class="kpi" onclick="go('${section}')">${content}</button>`
+      : `<div class="kpi">${content}</div>`;
+  }).join('')}</section>`;
+}
+function projectProgress(projects) {
+  const total = projects.reduce((sum, p) => sum + (Number(p.progress) || 0), 0);
+  return projects.length ? Math.round(total / projects.length) : 0;
+}
+function projectRing(projects, percentage, label, ringColor) {
+  const categories = [
+    ['Завершён', 'Завершено', 'green'], ['В работе', 'В работе', 'ruby'],
+    ['На проверке', 'На проверке', 'orange'], ['План', 'План', 'purple']
+  ];
+  return `<div class="activity-content">
+    <div class="activity-ring" role="img" aria-label="${label}: ${percentage}%" data-value="${percentage}%" style="--progress:${percentage}%;--ring:var(--${ringColor})"></div>
+    <div class="activity-legend">${categories.map(([status, caption, color]) => `
+      <div><span style="--dot:var(--${color})">${caption}</span><b>${projects.filter(p => p.status === status).length}</b></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function noticeRows(items) {
+  return `<div>${items.map(n => `<div class="notice">
+    <span class="notice-bullet${n.unread ? ' unread' : ''}"${n.unread ? ' role="img" aria-label="Новое уведомление"' : ' aria-hidden="true"'}></span>
+    <div><b>${esc(n.title)}</b><small>${esc(n.detail)}</small></div>
+  </div>`).join('')}</div>`;
+}
+
+function deskLink(section, label) {
+  return `<button type="button" class="text-action" onclick="go('${section}')">${label} <span aria-hidden="true">→</span></button>`;
+}
+
+function deskProgress(value, label) {
+  return `<progress class="desk-progress" value="${value}" max="100" aria-label="${esc(label)}"></progress>`;
+}
+
+function deskProjects(projects, a) {
+  const title = a.roleTag === 'teacher' || a.roleTag === 'student' ? 'Мои проекты' : 'Работы кафедры';
+  return `<section class="panel desk-panel desk-projects" aria-labelledby="desk-projects-title">
+    <div class="panelhead"><h2 id="desk-projects-title">${title}</h2>${deskLink('Проекты', 'Все проекты')}</div>
+    ${projects.length ? `<ul class="desk-rows">${projects.slice(0, 4).map(p => {
+      const percent = Number(p.progress) || 0;
+      const unit = a.roleTag === 'student' ? p.unit : p.student;
+      return `<li>
+        <div class="desk-project-top">
+          <div class="rowinfo"><b>${esc(p.name)}</b><small>${esc([unit, p.status].filter(Boolean).join(' · '))}</small></div>
+          <span class="desk-percentage">${percent}%</span>
+        </div>
+        ${deskProgress(percent, `Готовность: ${p.name}`)}
+      </li>`;
+    }).join('')}</ul>
+    <div class="desk-divider"></div>
+    <div class="desk-task-summary"><span>Средняя готовность</span><strong>${projectProgress(projects)}%</strong></div>` : '<p class="desk-empty">Проектов пока нет.</p>'}
+  </section>`;
+}
+
+function deskTasks(tasks, openTasks, reviews, student) {
+  const done = tasks.length - openTasks.length;
+  const percent = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+  const upcoming = openTasks.slice(0, 4);
+  return `<section class="panel desk-panel desk-attention" aria-labelledby="desk-attention-title">
+    <div class="panelhead"><h2 id="desk-attention-title">${student ? 'Ближайшие дедлайны' : 'Требуют внимания'}</h2>${deskLink('Задачи и дедлайны', 'Все задачи')}</div>
+    ${upcoming.length || reviews.length ? `<ul class="desk-rows">
+      ${upcoming.map(t => {
+        const overdue = t.date && t.date < DEMO_TODAY;
+        const dateLabel = t.date ? formatCalendarDate(t.date, {day:'numeric', month:'short'}) : '';
+        const details = student ? t.unit : t.student;
+        return `<li class="desk-task">
+          <button type="button" class="task-check" onclick="toggleTaskDone(${t._i})" title="Отметить выполненной" aria-label="Выполнить задачу: ${esc(t.name)}"></button>
+          <div class="rowinfo">
+            <b>${esc(t.name)}</b>
+            <small>${dateLabel ? `<span${overdue ? ' class="desk-overdue"' : ''}>${overdue ? 'Просрочено:' : t.date === DEMO_TODAY ? 'Сегодня,' : 'До'} <time datetime="${esc(t.date)}">${dateLabel}</time></span>` : 'Без срока'}${details ? ` · ${esc(details)}` : ''}${t.priority ? ` · <span${t.priority === 'Высокий' ? ' class="desk-priority"' : ''}>${esc(t.priority)} приоритет</span>` : ''}</small>
+          </div>
+        </li>`;
+      }).join('')}
+      ${reviews.map(([p, section]) => `<li>
+        <button type="button" class="desk-review" onclick="editRecord('${section}',${p._i})">
+          ${icon(section)}
+          <span class="rowinfo"><b>${esc(p.name)}</b><small>${esc([p.status, p.student].filter(Boolean).join(' · '))}</small></span>
+          <span class="desk-arrow" aria-hidden="true">→</span>
+        </button>
+      </li>`).join('')}
+    </ul>` : `<p class="desk-empty">${tasks.length ? 'Все задачи выполнены.' : 'Открытых задач пока нет.'}</p>`}
+    ${tasks.length ? `<div class="desk-divider"></div>
+    <div class="desk-task-summary"><span>Выполнено ${done} из ${tasks.length} задач</span><strong>${percent}%</strong></div>` : ''}
+  </section>`;
+}
+
+function deskAgenda(a) {
+  const entries = calendarEntries({includeTasks:false})
+    .filter(e => e.date >= DEMO_TODAY && e.status !== 'Завершена')
+    .sort((x, y) => x.date.localeCompare(y.date))
+    .slice(0, 5);
+  return `<section class="panel desk-panel desk-agenda" aria-labelledby="desk-agenda-title">
+    <div class="panelhead"><h2 id="desk-agenda-title">Ближайшее</h2>${deskLink('Календарь', 'Календарь')}</div>
+    ${entries.length ? `<ul class="desk-rows">${entries.map(e => {
+      const participant = e.kind === 'Консультация' ? (a.roleTag === 'student' ? e.owner : e.student) : '';
+      return `<li class="desk-agenda-entry">
+        <time class="desk-date" datetime="${e.date}" aria-label="${formatCalendarDate(e.date,{day:'numeric',month:'long',year:'numeric'})}"><b>${Number(e.date.slice(8, 10))}</b>${formatCalendarDate(e.date,{month:'short'}).replace('.', '')}</time>
+        <div class="rowinfo"><b>${esc(e.name)}</b><small>${esc([e.kind, participant, e.unit].filter(Boolean).join(' · '))}</small></div>
+      </li>`;
+    }).join('')}</ul>` : '<p class="desk-empty">Предстоящих встреч и событий нет.</p>'}
+  </section>`;
+}
+
+function deskDepartment() {
+  return `<section class="panel desk-panel desk-department" aria-labelledby="desk-department-title">
+    <div class="panelhead"><h2 id="desk-department-title">Обзор кафедры</h2>${deskLink('Аналитика', 'Аналитика')}</div>
+    <p class="desk-description">Отчёт по научной работе студентов: публикации кафедры, авторы, издания и статусы.</p>
+    <div class="desk-report"><button type="button" class="btn soft" onclick="exportCSV()">Скачать отчёт CSV</button></div>
+  </section>`;
+}
+
+function deskDirectory() {
+  return `<section class="panel desk-panel desk-directory" aria-labelledby="desk-directory-title">
+    <div class="panelhead"><h2 id="desk-directory-title">Учётные записи</h2></div>
+    <ul class="desk-rows">
+      ${[['Студенты', 'Студенты кафедры', 'Профили и закреплённые руководители'], ['Преподаватели', 'Преподаватели кафедры', 'Профили, должности и контакты']].map(([section, title, detail]) =>
+        `<li><button type="button" class="desk-directory-link" onclick="go('${section}')">${icon(section)}<span class="rowinfo"><b>${title}</b><small>${detail}</small></span><span class="desk-arrow" aria-hidden="true">→</span></button></li>`
+      ).join('')}
+    </ul>
+  </section>`;
+}
+
+function deskAccess() {
+  return `<section class="panel desk-panel desk-access" aria-labelledby="desk-access-title">
+    <div class="panelhead"><h2 id="desk-access-title">Права доступа</h2></div>
+    <p class="desk-description">Посмотрите, какие разделы доступны каждому аккаунту.</p>
+    ${deskLink('Настройки', 'Доступ по аккаунтам')}
+  </section>`;
+}
+
 function dashboard() {
   const a = acc();
   const projects = visibleRows('Проекты');
-  const tasks = visibleRows('Задачи и дедлайны').sort((x, y) => (x.date || '').localeCompare(y.date || ''));
-  const pubs = visibleRows('Публикации');
-  const students = visibleRows('Студенты');
-  const doneP = projects.filter(x => x.status === 'Завершён').length;
-  const activeP = projects.filter(x => x.status === 'В работе').length;
-  const reviewP = projects.filter(x => x.status === 'На проверке').length;
-  const planP = projects.filter(x => x.status === 'План').length;
-  const avgProg = projects.length ? Math.round(projects.reduce((s, p) => s + (Number(p.progress) || 0), 0) / projects.length) : 0;
-  const notices = notificationItems().slice(0, 4);
-
-  const kpiSet = a.role === 'Администратор' ? [
-    ['Студентов в БД', data['Студенты'].length, '♙'],
-    ['Преподавателей', data['Преподаватели'].length, '♟'],
-    ['Проектов в системе', data['Проекты'].length, '▣'],
-    ['Доступно ролей', '4 роли', '⚙']
-  ] : a.role === 'Координатор по науке' ? [
-    ['Всего работ КР/ВКР', projects.length, '▣'],
-    ['Публикаций кафедры', pubs.length, '▤'],
-    ['Активных студентов', students.length, '♙'],
-    ['Конференций', visibleRows('Конференции').length, '✦']
-  ] : a.role === 'Студент' ? [
-    ['Мои проекты / КР', projects.length, '▣'],
-    ['Открытые задачи', tasks.filter(t => t.status !== 'Выполнена').length, '✓'],
-    ['Мои публикации', pubs.length, '▤'],
-    ['Консультации', visibleRows('Консультации').length, '⚯']
+  const publications = a.allowed.includes('Публикации') ? visibleRows('Публикации') : [];
+  const tasks = a.allowed.includes('Задачи и дедлайны') ? visibleRows('Задачи и дедлайны') : [];
+  const openTasks = tasks.filter(t => t.status !== 'Выполнена')
+    .sort((x, y) => (x.date || '9999').localeCompare(y.date || '9999'));
+  const student = a.roleTag === 'student';
+  const teacher = a.roleTag === 'teacher';
+  const admin = a.roleTag === 'admin';
+  const metrics = admin ? [
+    ['Студенты', visibleRows('Студенты').length, 'Студенты'],
+    ['Преподаватели', visibleRows('Преподаватели').length, 'Преподаватели'],
+    ['Проекты', projects.length, 'Проекты'],
+    ['Роли доступа', new Set(ACCOUNTS.map(user => user.role)).size, 'Настройки']
+  ] : a.roleTag === 'coord' ? [
+    ['Работы КР и ВКР', projects.length, 'Проекты'],
+    ['Публикации кафедры', publications.length, 'Публикации'],
+    ['Студенты', visibleRows('Студенты').length, 'Студенты'],
+    ['Конференции', visibleRows('Конференции').length, 'Конференции']
+  ] : student ? [
+    ['Мои проекты', projects.length, 'Проекты'],
+    ['Открытые задачи', openTasks.length, 'Задачи и дедлайны'],
+    ['Мои публикации', publications.length, 'Публикации'],
+    ['Консультации', visibleRows('Консультации').length, 'Консультации']
   ] : [
-    ['Мои студенты', students.length, '♙'],
-    ['Работы КР / ВКР', projects.length, '▣'],
-    ['Публикации группы', pubs.length, '▤'],
-    ['Открытые задачи', tasks.filter(t => t.status !== 'Выполнена').length, '✓']
+    ['Мои студенты', visibleRows('Студенты').length, 'Студенты'],
+    ['Работы КР и ВКР', projects.length, 'Проекты'],
+    ['Публикации группы', publications.length, 'Публикации'],
+    ['Открытые задачи', openTasks.length, 'Задачи и дедлайны']
   ];
-
-  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'}).replace('.', '');
-  const openTasks = tasks.filter(t => t.status !== 'Выполнена').slice(0, 4);
-  const doneTasks = tasks.filter(t => t.status === 'Выполнена').length;
-  const taskPct = tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0;
+  const reviews = teacher ? [
+    ...projects.filter(p => p.status === 'На проверке').map(p => [p, 'Проекты']),
+    ...publications.filter(p => p.status === 'На рецензии').map(p => [p, 'Публикации'])
+  ].slice(0, 2) : [];
+  const firstName = admin ? '' : a.fullName.split(' ')[1];
+  const date = formatCalendarDate(DEMO_TODAY, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
   return `
-    <section class="welcome-hero">
-      <div>
-        <span class="eyebrow">SCIFLOW · ${esc(a.role)}</span>
-        <h1>Здравствуйте, ${esc(a.name)}!</h1>
-        <p>${esc(a.subtitle)}</p>
-        <div class="hero-chips">
-          <span class="today-chip">🔐 Логин: ${esc(a.login)}</span>
-          <span class="today-chip">📂 Доступно разделов: ${a.allowed.length} из ${ALL_SECTIONS.length}</span>
-        </div>
+    <header class="desk-head">
+      <div class="desk-title">
+        <h1>Добрый день${firstName ? `, ${esc(firstName)}` : ''}</h1>
+        <time datetime="${DEMO_TODAY}">${date[0].toUpperCase() + date.slice(1)}</time>
       </div>
-      <div class="hero-orbit" aria-hidden="true">⚛</div>
-    </section>
-
-    <div class="scope-banner">
-      <span><b>Область видимости:</b> ${esc(a.scopeNote)}</span>
-      <button class="btn soft sm" onclick="openLoginModal()">Сменить роль / аккаунт</button>
-    </div>
-
-    <div class="kpis">
-      ${kpiSet.map(([label, val, ic]) => `<div class="kpi"><div class="kico">${ic}</div><div><strong>${esc(val)}</strong><small>${esc(label)}</small></div></div>`).join('')}
-    </div>
-
-    <div class="dashboard-layout">
-      <div class="dashboard-left">
-        ${a.allowed.includes('Календарь') ? calendarWidget(false) : `
-          <div class="panel">
-            <div class="panelhead"><h2>⚙ Состояние сервера кафедры</h2><button class="text-action" onclick="go('Настройки')">Настройки →</button></div>
-            <div class="statline"><span>СУБД (локальный сервер)</span><b style="color:var(--green)">Онлайн · 99.9%</b></div>
-            <div class="statline"><span>Авторизация (RBAC)</span><b>Активна (4 роли)</b></div>
-            <div class="statline"><span>Учётных записей</span><b>${data['Студенты'].length + data['Преподаватели'].length}</b></div>
-            <div class="statline"><span>Последний бэкап</span><b>Сегодня, 03:00</b></div>
-          </div>`}
+      ${workspaceActions()}
+    </header>
+    ${metricCards(metrics)}
+    <div class="desk-columns">
+      <div class="desk-primary">
+        ${admin ? deskDirectory() : teacher || student ? deskTasks(tasks, openTasks, reviews, student) : deskDepartment()}
+        ${deskProjects(projects, a)}
       </div>
-
-      <div class="dashboard-center">
-        ${a.allowed.includes('Задачи и дедлайны') ? `
-          <section class="panel">
-            <div class="panelhead"><h2>☑ Дедлайны и задачи</h2><button class="text-action" onclick="go('Задачи и дедлайны')">Все задачи →</button></div>
-            ${openTasks.map(t => `
-              <div class="taskrow">
-                <button class="task-check ${t.status === 'Выполнена' ? 'done' : ''}" onclick="toggleTaskDone(${t._i})" title="Отметить выполненной">${t.status === 'Выполнена' ? '✓' : ''}</button>
-                <div class="rowinfo"><b>${esc(t.name)}</b><small>До ${fmt(t.date)} · ${esc(t.student)}</small></div>
-                <span class="pill ${t.priority === 'Высокий' ? 'red' : t.priority === 'Средний' ? 'orange' : 'blue'}">${esc(t.priority || t.status)}</span>
-              </div>`).join('') || '<div class="empty">Все задачи выполнены!</div>'}
-            <div class="task-footer"><span>${doneTasks} из ${tasks.length} выполнено</span><span>${taskPct}%</span></div>
-            <div class="progress-track"><i style="width:${taskPct}%"></i></div>
-            ${a.canEdit.includes('Задачи и дедлайны') ? `<button class="btn soft" onclick="openAdd('Задачи и дедлайны')">＋ Выдать задачу</button>` : ''}
-          </section>` : `
-          <section class="panel">
-            <div class="panelhead"><h2>▣ Сводка работ кафедры</h2><button class="text-action" onclick="go('Проекты')">Все проекты →</button></div>
-            ${projects.slice(0, 4).map(p => `
-              <div class="taskrow">
-                <div class="rowinfo"><b>${esc(p.name)}</b><small>${esc(p.student)} · Рук.: ${esc(p.owner)}</small></div>
-                <span class="pill ${p.status === 'Завершён' ? 'purple' : p.status === 'На проверке' ? 'orange' : ''}">${p.progress}%</span>
-              </div>`).join('')}
-          </section>`}
-
-        <section class="panel">
-          <div class="panelhead">
-            <h2>◉ Прогресс работ</h2>
-            ${a.allowed.includes('Аналитика') ? `<button class="text-action" onclick="go('Аналитика')">Аналитика →</button>` : `<span class="muted">Средний прогресс</span>`}
-          </div>
-          <div class="activity-content">
-            <div class="activity-ring" data-value="${avgProg}%" style="background:conic-gradient(var(--blue) 0 ${avgProg * 3.6}deg,#e8edff ${avgProg * 3.6}deg 360deg)"></div>
-            <div class="activity-legend">
-              <div><span style="--dot:var(--purple)">Завершено</span><b>${doneP}</b></div>
-              <div><span style="--dot:var(--blue)">В работе</span><b>${activeP}</b></div>
-              <div><span style="--dot:var(--orange)">На проверке</span><b>${reviewP}</b></div>
-              <div><span style="--dot:#b9c6e5">План</span><b>${planP}</b></div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="dashboard-right">
-        <section class="panel">
-          <div class="panelhead"><h2>🔔 Уведомления <span class="notif-count">${notices.filter(n => n.unread).length}</span></h2><button class="text-action" onclick="go('Уведомления')">Все →</button></div>
-          ${notices.map(n => `<div class="notice"><span class="notice-bullet ${n.unread ? 'orange' : ''}"></span><div><b>${esc(n.title)}</b><small>${esc(n.detail)}</small></div></div>`).join('')}
-        </section>
-
-        <section class="goal-card">
-          <h2>${a.role === 'Координатор по науке' ? 'Отчёт НИРС в 1 клик' : a.role === 'Администратор' ? 'Контроль доступа' : a.role === 'Студент' ? 'Запись на консультацию' : 'Быстрая выдача задания'}</h2>
-          <p>${a.role === 'Координатор по науке' ? 'Выгрузите сводную таблицу публикаций и работ кафедры в формате CSV без ручного сбора.' : a.role === 'Администратор' ? 'Добавляйте новых преподавателей и студентов в локальную базу сервера кафедры.' : a.role === 'Студент' ? 'Согласуйте встречу с научным руководителем или добавьте новую публикацию.' : 'Назначьте этап курсовой или дипломной работы любому вашему студенту.'}</p>
-          ${a.role === 'Координатор по науке'
-            ? `<button class="btn" onclick="exportCSV()">Скачать сводку CSV →</button>`
-            : a.role === 'Администратор'
-              ? `<button class="btn" onclick="openAdd('Преподаватели')">＋ Добавить преподавателя</button>`
-              : a.role === 'Студент'
-                ? `<button class="btn" onclick="openAdd('Консультации')">Записаться на консультацию →</button>`
-                : `<button class="btn" onclick="openAdd('Проекты')">＋ Новая работа КР/ВКР</button>`}
-        </section>
-      </div>
+      ${admin ? deskAccess() : deskAgenda(a)}
     </div>`;
 }
 
@@ -899,159 +1272,158 @@ const SCHEMAS = {
 function listPage(section) {
   const a = acc();
   const rows = visibleRows(section);
-  const q = (document.getElementById('globalSearch').value || '').toLowerCase();
-  const filtered = rows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q));
-  const canAdd = a.canEdit.includes(section);
-  const canDel = a.canDelete.includes(section);
+  const canEdit = a.canEdit.includes(section);
+  const canDelete = a.canDelete.includes(section);
+  const ownerLabel = section === 'Преподаватели' ? 'Должность' : section === 'Конференции' ? 'Организатор' : 'Руководитель';
+  const unitLabel = section === 'Студенты' ? 'Курс / группа' : section === 'Преподаватели' ? 'Кафедра' :
+    section === 'Конференции' ? 'Место / формат' : 'Студент / детали';
+  const dateLabel = section === 'Студенты' || section === 'Преподаватели' ? 'Email' :
+    section === 'Публикации' ? 'Год' : section === 'Задачи и дедлайны' ? 'Дедлайн' : 'Дата';
+  const showDate = section !== 'Проекты';
+  const columns = ['Название / ФИО', ownerLabel, unitLabel];
+  if (showDate) columns.push(dateLabel);
+  columns.push('Статус');
+  if (canEdit || canDelete) columns.push('Действия');
+  const records = rows.map(r => {
+    const search = Object.values(r).join(' ').toLowerCase();
+    const student = r.student && r.student !== '—' && r.student !== 'Общее' && section !== 'Студенты' ? r.student : '';
+    const details = [student, r.unit].filter(Boolean).join(' · ') || '—';
+    const statusClass = /план|реценз|ожида|чернов/i.test(r.status) ? 'orange' : /заверш|опублик|выполн/i.test(r.status) ? 'purple' : '';
+    return `
+      <tr role="row" data-search="${esc(search)}" data-status="${esc(r.status)}">
+        <td role="cell"><b>${esc(r.name)}</b>${section === 'Проекты' ? `<div class="muted">${Number(r.progress) || 0}% готовности</div>` : ''}</td>
+        <td role="cell"><span class="cell-label" aria-hidden="true">${ownerLabel}</span>${esc(r.owner || '—')}</td>
+        <td role="cell"><span class="cell-label" aria-hidden="true">${unitLabel}</span>${esc(details)}</td>
+        ${showDate ? `<td role="cell"><span class="cell-label" aria-hidden="true">${dateLabel}</span>${esc(r.date || '—')}</td>` : ''}
+        <td role="cell"><span class="cell-label" aria-hidden="true">Статус</span><span class="pill ${statusClass}">${esc(r.status)}</span></td>
+        ${canEdit || canDelete ? `<td role="cell"><div class="record-actions">
+          ${canEdit ? `<button class="btn soft sm" onclick="editRecord('${section}',${r._i})" aria-label="Изменить: ${esc(r.name)}">Изменить</button>` : ''}
+          ${canDelete ? `<button class="btn danger sm" onclick="deleteRecord('${section}',${r._i})" aria-label="Удалить: ${esc(r.name)}">Удалить</button>` : ''}
+        </div></td>` : ''}
+      </tr>`;
+  }).join('');
   return `
     <div class="pagehead">
-      <div><h1>${esc(section)}</h1><p>${esc(a.role)} (${esc(a.name)}) · показано ${filtered.length} записей</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div><h1>${esc(section)}</h1><p>Записей: <span id="recordCount">${rows.length}</span></p></div>
+      <div class="page-actions">
         ${a.role === 'Координатор по науке' && section === 'Публикации' ? `<button class="btn soft" onclick="exportCSV()">Экспорт CSV</button>` : ''}
-        ${canAdd ? `<button class="btn" onclick="openAdd('${section}')">＋ Добавить</button>` : `<span class="pill blue">Режим просмотра</span>`}
+        ${canEdit ? `<button class="btn" onclick="openAdd('${section}')"><span aria-hidden="true">+</span> Добавить</button>` : `<span class="pill blue">Режим просмотра</span>`}
       </div>
     </div>
-    <div class="panel">
+    <section class="panel" aria-label="Записи раздела">
       <div class="filters">
-        <input placeholder="Поиск в разделе..." oninput="filterTable(this)">
-        <select onchange="filterStatus(this)">
+        <input type="search" aria-label="Поиск в разделе" placeholder="Поиск в разделе" oninput="filterTable()">
+        <select aria-label="Статус записи" onchange="filterTable()">
           <option value="">Все статусы</option>
-          ${[...new Set(rows.map(x => x.status))].map(st => `<option>${esc(st)}</option>`).join('')}
+          ${[...new Set(rows.map(r => r.status))].map(status => `<option>${esc(status)}</option>`).join('')}
         </select>
       </div>
       <div class="tablewrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Название / ФИО</th>
-              <th>${section === 'Преподаватели' ? 'Должность' : section === 'Конференции' ? 'Организатор' : 'Руководитель'}</th>
-              <th>${section === 'Студенты' || section === 'Преподаватели' || section === 'Конференции' ? 'Подразделение / место' : 'Студент / детали'}</th>
-              <th>Дата / контакт</th>
-              <th>Статус</th>
-              ${(canAdd || canDel) ? '<th>Действия</th>' : ''}
-            </tr>
-          </thead>
-          <tbody id="tbody">
-            ${filtered.map(r => `
-              <tr data-search="${esc(Object.values(r).join(' ').toLowerCase())}" data-status="${esc(r.status)}">
-                <td><b>${esc(r.name)}</b>${section === 'Проекты' ? `<div class="muted">${Number(r.progress) || 0}% готовности</div>` : ''}</td>
-                <td>${esc(r.owner || '—')}</td>
-                <td>${esc(r.student && r.student !== '—' && r.student !== 'Общее' && section !== 'Студенты' ? r.student + ' · ' + (r.unit || '') : (r.unit || '—'))}</td>
-                <td>${esc(r.date || '—')}</td>
-                <td><span class="pill ${/план|реценз|ожида|чернов/i.test(r.status) ? 'orange' : /заверш|опублик|выполн/i.test(r.status) ? 'purple' : ''}">${esc(r.status)}</span></td>
-                ${(canAdd || canDel) ? `<td>
-                  ${canAdd ? `<button class="btn soft sm" onclick="editRecord('${section}',${r._i})">Изм.</button> ` : ''}
-                  ${canDel ? `<button class="btn danger sm" onclick="deleteRecord('${section}',${r._i})">Удалить</button>` : ''}
-                </td>` : ''}
-              </tr>`).join('')}
-          </tbody>
+        <table class="records" role="table">
+          <thead role="rowgroup"><tr role="row">${columns.map(column => `<th scope="col" role="columnheader">${column}</th>`).join('')}</tr></thead>
+          <tbody id="tbody" role="rowgroup">${records}</tbody>
         </table>
       </div>
-      ${filtered.length ? '' : '<div class="empty">Записей по текущему фильтру нет.</div>'}
-    </div>`;
+      <p class="empty" id="emptyRecords" ${rows.length ? 'hidden' : ''}>${rows.length ? 'По этому запросу ничего не найдено.' : 'Записей пока нет.'}</p>
+    </section>`;
 }
 
 function calendarPage() {
   const entries = calendarEntries().sort((a, b) => a.date.localeCompare(b.date));
   return `
     <div class="pagehead">
-      <div><h1>Календарь</h1><p>Персональные события, консультации и дедлайны (${esc(acc().name)})</p></div>
-      ${acc().canEdit.includes('Календарь') ? `<button class="btn" onclick="openAdd('Календарь')">＋ Добавить событие</button>` : ''}
+      <div><h1>Календарь</h1><p>События, консультации и дедлайны · ${esc(acc().name)}</p></div>
+      ${acc().canEdit.includes('Календарь') ? `<button class="btn" onclick="openAdd('Календарь')"><span aria-hidden="true">+</span> Добавить событие</button>` : ''}
     </div>
-    ${calendarWidget(true)}
-    <div class="panel content">
-      <div class="panelhead"><h2>Все запланированные записи</h2><span class="muted">${entries.length} записей</span></div>
-      ${entries.map(e => `<div class="eventrow"><div class="datechip blue"><b>${e.date.slice(8, 10)}</b>${new Date(e.date + 'T12:00:00').toLocaleDateString('ru-RU', {month:'short'})}</div><div class="rowinfo"><b>${esc(e.name)}</b><small>${esc(e.kind)} · ${esc(e.owner || e.unit || '')}</small></div></div>`).join('') || '<div class="empty">Событий нет</div>'}
-    </div>`;
+    ${calendarWidget()}
+    <section class="panel content">
+      <div class="panelhead"><h2>Запланированные события</h2><span class="muted">Записей: ${entries.length}</span></div>
+      <div>${entries.map(e => `<div class="eventrow">
+        <time class="datechip" datetime="${e.date}" aria-label="${formatCalendarDate(e.date,{day:'numeric',month:'long',year:'numeric'})}"><b>${Number(e.date.slice(8, 10))}</b>${formatCalendarDate(e.date, {month:'short'}).replace('.', '')}</time>
+        <div class="rowinfo"><b>${esc(e.name)}</b><small>${calendarEventDetails(e)}</small></div>
+      </div>`).join('') || '<div class="empty">Событий пока нет.</div>'}</div>
+    </section>`;
 }
 
 function notificationsPage() {
-  const ns = notificationItems();
+  const notices = notificationItems();
+  const unread = notices.filter(n => n.unread).length;
   return `
     <div class="pagehead">
-      <div><h1>Уведомления</h1><p>Актуальные события для аккаунта ${esc(acc().name)}</p></div>
-      <button class="btn soft" onclick="notify('Все уведомления отмечены просмотренными')">Отметить просмотренными</button>
+      <div><h1>Уведомления</h1><p>${esc(acc().name)} · Новых: ${unread}</p></div>
+      ${unread ? '<button class="btn soft" onclick="markNoticesRead()">Отметить просмотренными</button>' : ''}
     </div>
-    <div class="panel">
-      ${ns.map(n => `<div class="notice"><span class="notice-bullet ${n.unread ? 'orange' : ''}"></span><div><b>${esc(n.title)}</b><small>${esc(n.detail)}</small></div></div>`).join('')}
-    </div>`;
+    <section class="panel" aria-label="Список уведомлений">${noticeRows(notices)}</section>`;
 }
 
 function analytics() {
-  const p = visibleRows('Проекты');
-  const pubs = visibleRows('Публикации');
-  const done = p.filter(x => x.status === 'Завершён').length;
-  const active = p.filter(x => x.status === 'В работе').length;
-  const review = p.filter(x => x.status === 'На проверке').length;
-  const plan = p.filter(x => x.status === 'План').length;
-  const pc = p.length ? Math.round(done / p.length * 100) : 0;
-
-  // Breakdown by supervisor
-  const bySup = {};
-  p.forEach(x => { bySup[x.owner] = (bySup[x.owner] || 0) + 1; });
+  const projects = visibleRows('Проекты');
+  const done = projects.filter(p => p.status === 'Завершён').length;
+  const percent = projects.length ? Math.round(done / projects.length * 100) : 0;
+  const bySupervisor = new Map();
+  for (const project of projects) bySupervisor.set(project.owner, (bySupervisor.get(project.owner) || 0) + 1);
 
   return `
     <div class="pagehead">
-      <div><h1>Аналитика НИРС кафедры</h1><p>Сводные показатели по преподавателям, работам и публикациям</p></div>
+      <div><h1>Аналитика НИРС кафедры</h1><p>Сводные показатели по работам, публикациям и преподавателям</p></div>
       <button class="btn" onclick="exportCSV()">Экспорт отчёта CSV</button>
     </div>
-    <div class="kpis">
-      <div class="kpi"><div class="kico">▣</div><div><strong>${p.length}</strong><small>Всего работ КР/ВКР</small></div></div>
-      <div class="kpi"><div class="kico">▤</div><div><strong>${pubs.length}</strong><small>Публикаций</small></div></div>
-      <div class="kpi"><div class="kico">♙</div><div><strong>${visibleRows('Студенты').length}</strong><small>Студентов</small></div></div>
-      <div class="kpi"><div class="kico">♟</div><div><strong>${data['Преподаватели'].length}</strong><small>Преподавателей</small></div></div>
-    </div>
+    ${metricCards([
+      ['Работы КР и ВКР', projects.length, 'Проекты'],
+      ['Публикации', visibleRows('Публикации').length, 'Публикации'],
+      ['Студенты', visibleRows('Студенты').length, 'Студенты'],
+      ['Преподаватели', visibleRows('Преподаватели').length, 'Преподаватели']
+    ])}
     <div class="two">
-      <div class="panel">
-        <div class="panelhead"><h2>Статусы научных работ</h2></div>
-        <div class="analytics-ring">
-          <div class="activity-ring" data-value="${pc}%" style="background:conic-gradient(var(--green) 0 ${pc * 3.6}deg,#e8edf6 ${pc * 3.6}deg 360deg)"></div>
-          <div class="activity-legend">
-            <div><span style="--dot:var(--green)">Завершено</span><b>${done}</b></div>
-            <div><span style="--dot:var(--blue)">В работе</span><b>${active}</b></div>
-            <div><span style="--dot:var(--orange)">На проверке</span><b>${review}</b></div>
-            <div><span style="--dot:var(--purple)">План</span><b>${plan}</b></div>
-          </div>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panelhead"><h2>Нагрузка по научным руководителям</h2></div>
-        ${Object.entries(bySup).map(([sup, cnt]) => {
-          const pct = Math.round(cnt / Math.max(1, p.length) * 100);
-          return `<div class="statline"><span>${esc(sup)}</span><b>${cnt} работ (${pct}%)</b></div><div class="bar"><i style="width:${pct}%"></i></div>`;
-        }).join('')}
-      </div>
+      <section class="panel">
+        <div class="panelhead"><h2>${icon('Проекты')} Статусы научных работ</h2></div>
+        ${projectRing(projects, percent, 'Завершено работ', 'green')}
+      </section>
+      <section class="panel">
+        <div class="panelhead"><h2>${icon('Преподаватели')} Нагрузка руководителей</h2></div>
+        ${Array.from(bySupervisor, ([supervisor, count]) => {
+          const share = Math.round(count / projects.length * 100);
+          return `<div class="statline"><span>${esc(supervisor)}</span><b>${count} (${share}%)</b></div><div class="bar" aria-hidden="true"><i style="width:${share}%"></i></div>`;
+        }).join('') || '<div class="empty">Нет работ для сводки.</div>'}
+      </section>
     </div>`;
 }
 
 function settings() {
   return `
-    <div class="pagehead"><div><h1>Настройки сервера и прав доступа</h1><p>Раздел доступен только роли «Администратор»</p></div></div>
+    <div class="pagehead"><div><h1>Сервер и права доступа</h1><p>Раздел доступен только администратору</p></div></div>
     <div class="two">
-      <div class="panel">
-        <div class="panelhead"><h2>Инфраструктура БД</h2></div>
-        <div class="statline"><span>Размещение БД</span><b>Сервер кафедры (on-premise)</b></div>
-        <div class="statline"><span>Авторизация</span><b>Логин + пароль · RBAC</b></div>
+      <section class="panel">
+        <div class="panelhead"><h2>${icon('Настройки')} Инфраструктура БД</h2></div>
+        <div class="statline"><span>Размещение БД</span><b>Сервер кафедры</b></div>
+        <div class="statline"><span>Авторизация</span><b>Логин и пароль · RBAC</b></div>
         <div class="statline"><span>Версия платформы</span><b>SciFlow v0.7</b></div>
-        <div class="statline"><span>Зарегистрировано ролей</span><b>4 (Студент, Преподаватель, Координатор, Админ)</b></div>
-        <div style="margin-top:14px">
+        <div class="statline"><span>Роли</span><b>Студент, преподаватель, координатор, администратор</b></div>
+        <div class="content">
           <button class="btn danger" onclick="if(confirm('Сбросить демо-данные к исходным?')){safeRemove(SEED_KEY);location.reload()}">Сбросить демо-данные</button>
         </div>
-      </div>
-      <div class="panel">
-        <div class="panelhead"><h2>Матрица доступа по ролям</h2></div>
-        ${ACCOUNTS.map(a => `<div class="statline"><span><b>${esc(a.selectLabel)}</b></span><span class="muted">${a.allowed.length} вкладок</span></div>`).join('')}
-      </div>
+      </section>
+      <section class="panel">
+        <div class="panelhead"><h2>${icon('lock')} Доступ по аккаунтам</h2></div>
+        ${ACCOUNTS.map(a => `<details class="access-row">
+          <summary>${esc(a.selectLabel)} · ${a.allowed.length}</summary>
+          <p>${a.allowed.map(esc).join(' · ')}</p>
+        </details>`).join('')}
+      </section>
     </div>`;
 }
 
 /* ---- CRUD Helpers & CSV Export ---- */
-function filterTable(el) {
-  const q = el.value.toLowerCase();
-  document.querySelectorAll('#tbody tr').forEach(r => r.style.display = r.dataset.search.includes(q) ? '' : 'none');
-}
-function filterStatus(el) {
-  document.querySelectorAll('#tbody tr').forEach(r => r.style.display = (!el.value || r.dataset.status === el.value) ? '' : 'none');
+function filterTable() {
+  const query = document.querySelector('.filters input').value.trim().toLowerCase();
+  const status = document.querySelector('.filters select').value;
+  let count = 0;
+  for (const row of document.getElementById('tbody').rows) {
+    row.hidden = !row.dataset.search.includes(query) || (status !== '' && row.dataset.status !== status);
+    if (!row.hidden) count++;
+  }
+  document.getElementById('recordCount').textContent = count;
+  document.getElementById('emptyRecords').hidden = count > 0;
 }
 function openAdd(s) {
   if (!acc().canEdit.includes(s)) { notify('Нет прав на добавление в этот раздел'); return; }
@@ -1071,15 +1443,15 @@ function openForm(s, obj) {
   document.getElementById('modalTitle').textContent = (editIndex === null ? 'Добавить: ' : 'Изменить: ') + s;
   document.getElementById('formFields').innerHTML = SCHEMAS[s].map(([key, label, type, opts]) => `
     <div class="field ${key === 'name' ? 'full' : ''}">
-      <label>${label}</label>
+      <label for="record-${key}">${label}</label>
       ${type === 'select'
-        ? `<select name="${key}">${opts.split(',').map(o => `<option ${obj[key] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
-        : `<input name="${key}" type="${type}" value="${esc(obj[key] ?? '')}" ${key === 'progress' ? 'min="0" max="100"' : ''} required>`}
+        ? `<select id="record-${key}" name="${key}">${opts.split(',').map(o => `<option ${obj[key] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+        : `<input id="record-${key}" name="${key}" type="${type}" value="${esc(obj[key] ?? '')}" ${key === 'progress' ? 'min="0" max="100"' : ''} required>`}
     </div>`).join('');
   document.getElementById('recordForm').dataset.section = s;
-  document.getElementById('modalback').classList.add('open');
+  document.getElementById('modalback').showModal();
 }
-function closeModal() { document.getElementById('modalback').classList.remove('open'); }
+function closeModal() { document.getElementById('modalback').close(); }
 document.getElementById('recordForm').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target), o = {}, s = e.target.dataset.section;
@@ -1108,22 +1480,41 @@ function exportCSV() {
 }
 
 /* ---- Demo Auth Modal ---- */
-function openLoginModal() { document.getElementById('loginModal').classList.add('open'); }
-function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+const loginUser = document.getElementById('loginUser');
+loginUser.addEventListener('input', () => loginUser.setCustomValidity(''));
+function openLoginModal() {
+  const a = acc();
+  document.getElementById('loginTitle').textContent = a.fullName;
+  document.getElementById('profileRole').textContent = a.role;
+  document.getElementById('profileDetails').innerHTML = `
+    <p>${esc(a.subtitle)}</p><p>Логин: ${esc(a.login)}</p><p>${esc(a.scopeNote)}</p>`;
+  loginUser.setCustomValidity('');
+  const dialog = document.getElementById('loginModal');
+  dialog.querySelectorAll('details').forEach(d => d.open = false);
+  dialog.showModal();
+}
+function closeLoginModal() { document.getElementById('loginModal').close(); }
 document.getElementById('loginForm').addEventListener('submit', e => {
   e.preventDefault();
-  const login = document.getElementById('loginUser').value.trim().toLowerCase();
+  const login = loginUser.value.trim().toLowerCase();
   const found = ACCOUNTS.find(a => a.login === login);
-  if (!found) { notify('Неизвестный логин. Выберите демо-аккаунт ниже.'); return; }
+  if (!found) {
+    loginUser.setCustomValidity('Неизвестный логин. Выберите демо-аккаунт ниже.');
+    loginUser.reportValidity();
+    return;
+  }
   switchAccount(found.id);
   closeLoginModal();
 });
 
-document.getElementById('accountSelect').addEventListener('change', e => switchAccount(e.target.value));
-document.getElementById('globalSearch').addEventListener('input', () => {
-  if (current !== 'Главная' && SCHEMAS[current]) render();
-});
-function toggleTheme() { document.body.classList.toggle('night'); }
+function toggleTheme(night = !document.body.classList.contains('night')) {
+  document.body.classList.toggle('night', night);
+  const theme = document.getElementById('themeSwitch');
+  theme.setAttribute('aria-pressed', night);
+  theme.title = night ? 'Включить светлую тему' : 'Включить тёмную тему';
+  theme.innerHTML = icon(night ? 'sun' : 'moon');
+}
+toggleTheme(false);
 
 populateAccountSelect();
 render();
